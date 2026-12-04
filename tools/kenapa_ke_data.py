@@ -23,6 +23,7 @@ def main():
     ap.add_argument('docx'); ap.add_argument('--siri', required=True)
     ap.add_argument('--mula', type=int, required=True); ap.add_argument('--tema'); ap.add_argument('--fail')
     ap.add_argument('--bil', type=int, default=30); ap.add_argument('--jadual', action='store_true')
+    ap.add_argument('--langkau', default='', help='nombor cerita (dalam docx) yang dilangkau, dipisah koma')
     a = ap.parse_args()
     tema = json.load(open(a.tema, encoding='utf8')) if a.tema else {}
     paras = dk.baca(a.docx)
@@ -49,6 +50,8 @@ def main():
         hook = body.pop(0)
         judul = re.sub(r'\bRm(\d)', r'RM\1', dk.tc(title)).replace('\u201cOk\u201d', '\u201cOK\u201d')
         it = dict(id=a.mula + n, siri=a.siri, no=n + 1, tajuk=judul, tema=tema.get(str(n + 1), ''), hook=hook, body=body)
+        if str(n + 1) in {x.strip() for x in a.langkau.split(',')}:
+            continue
         items.append({k: v for k, v in it.items() if v != ''})
     if a.jadual:
         for it in items:
