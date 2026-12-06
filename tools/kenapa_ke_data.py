@@ -14,7 +14,7 @@ dk.ACRONIM |= {'MRT', 'LRT', 'USB', 'LED', 'QR', 'ATM', 'UV', 'TV', 'WC', 'PC', 
                'DNA', 'RM', 'WIFI', 'KLIA', 'KTM', 'OK', 'AI', 'SPF', 'PIN', 'CPU', 'GST', 'SST', 'SIM', 'UHT', 'ATM', 'EV', 'F1'}
 
 
-NYATA = {'cincin', 'tonton', 'marmar'}                 # perkataan sebenar yang nampak seperti ulangan
+NYATA = {'cincin', 'tonton', 'marmar', 'ternganga'}                 # perkataan sebenar yang nampak seperti ulangan
 KHAS = {'belibelah': 'beli-belah'}
 SUFIKS = {'kan', 'nya', 'gan', 'lah', 'kah', 'tah', 'ing', 'ung', 'ang'}
 
