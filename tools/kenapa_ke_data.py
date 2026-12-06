@@ -23,7 +23,7 @@ def betul_ulang(t, ubah):
     """Docx set GAP hilang tanda sempang pada kata ganda (tibatiba, kanakkanak, bertahuntahun). Pulihkan."""
     def fx(m):
         w = m.group(0); lw = w.lower()
-        if lw in NYATA:
+        if lw in NYATA or re.search(r'(.)\1{3,}', lw):           # perkataan sebenar atau bunyi (biiip, shhh)
             return w
         if lw in KHAS:
             r = KHAS[lw]
@@ -56,7 +56,7 @@ def main():
     ap.add_argument('--langkau', default='', help='nombor cerita (dalam docx) yang dilangkau, dipisah koma')
     a = ap.parse_args()
     tema = json.load(open(a.tema, encoding='utf8')) if a.tema else {}
-    paras = dk.baca(a.docx)
+    paras = dk.baca(a.docx, garis_baru=True)
     for awalan in a.buang:
         paras = [(re.sub('^' + re.escape(awalan) + r'\s*', '', t), l) for t, l in paras]
     ubah = {}

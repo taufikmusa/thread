@@ -15,7 +15,7 @@ def bersih(t):
     t = re.sub(r'\*{1,3}([^*\n]+?)\*{1,3}', r'\1', t)
     return re.sub(r'\*+', '', t)                      # penanda tergantung (tebal merentas perenggan)
 
-def baca(path):
+def baca(path, garis_baru=False):
     z = zipfile.ZipFile(path)
     rels_xml = z.read('word/_rels/document.xml.rels').decode('utf8')
     rels = {}
@@ -26,6 +26,8 @@ def baca(path):
     out = []
     for p in re.findall(r'<w:p[ >].*?</w:p>', x, flags=re.S):
         links = [rels.get(i) for i in re.findall(r'<w:hyperlink[^>]*r:id="([^"]+)"', p)]
+        if garis_baru:                                   # <w:br/> -> baris baharu (contoh tandatangan 3 baris)
+            p = re.sub(r'<w:br\b[^>]*/>', '\n', p)
         t = bersih(html.unescape(re.sub(r'<[^>]+>', '', p)).strip())
         out.append((t, [l for l in links if l]))
     return out
