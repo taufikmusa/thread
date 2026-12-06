@@ -51,11 +51,14 @@ def main():
     ap.add_argument('docx'); ap.add_argument('--siri', required=True)
     ap.add_argument('--mula', type=int, required=True); ap.add_argument('--tema'); ap.add_argument('--fail')
     ap.add_argument('--bil', type=int, default=30); ap.add_argument('--jadual', action='store_true')
+    ap.add_argument('--buang', action='append', default=[], help='awalan teks yang dibuang dari permulaan perenggan (boleh berulang), contoh "Pengajaran Simpanan Emas:"')
     ap.add_argument('--betulkan-ulang', action='store_true', help='pulihkan tanda sempang kata ganda yang hilang (set GAP)')
     ap.add_argument('--langkau', default='', help='nombor cerita (dalam docx) yang dilangkau, dipisah koma')
     a = ap.parse_args()
     tema = json.load(open(a.tema, encoding='utf8')) if a.tema else {}
     paras = dk.baca(a.docx)
+    for awalan in a.buang:
+        paras = [(re.sub('^' + re.escape(awalan) + r'\s*', '', t), l) for t, l in paras]
     ubah = {}
     if a.betulkan_ulang:
         paras = [(betul_ulang(t, ubah), l) for t, l in paras]
