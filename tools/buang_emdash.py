@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""Buang simbol em dash (U+2014) daripada semua data/*.js (idempotent; jalankan semula selepas jana set baharu).
+"""Pembersihan data/*.js (idempotent; jalankan semula selepas jana set baharu):
+  - buang simbol em dash (U+2014), diganti koma
+  - tukar '999.9' kepada '999'
 
 Em dash diganti dengan koma, dan tanda baca bersebelahan dibersihkan:
   'RM100)—supaya'  -> 'RM100), supaya'     'Abu Bakar RA — Detik Cemas' -> 'Abu Bakar RA, Detik Cemas'
@@ -13,6 +15,7 @@ LANG = {'link'}          # medan yang tidak disentuh
 
 
 def betul(s):
+    s = re.sub(r'(?<![\d.,])999\.9(?!\d)', '999', s)      # keutamaan Taufik: emas '999', bukan '999.9'
     if '—' not in s:
         return s
     s = re.sub(r'\s*—+\s*', ', ', s)
@@ -47,13 +50,13 @@ def main():
             for k in list(it):
                 baru = proses(it[k], k)
                 if baru != it[k]:
-                    n += json.dumps(it[k], ensure_ascii=False).count('—')
+                    n += 1
                     it[k] = baru
         if n and not cuba:
             open(fp, 'w', encoding='utf8').write('(window.STORIES=window.STORIES||[]).push(\n' + ',\n'.join(json.dumps(i, ensure_ascii=False) for i in its) + '\n);\n')
         if n:
             fail_ubah += 1; jumlah += n
-    print(f'{jumlah} em dash dibuang dalam {fail_ubah} fail' + (' (cuba, tiada tulis)' if cuba else ''))
+    print(f'{jumlah} medan dibersihkan dalam {fail_ubah} fail' + (' (cuba, tiada tulis)' if cuba else ''))
 
 
 if __name__ == '__main__':
