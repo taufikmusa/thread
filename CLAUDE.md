@@ -1,0 +1,20 @@
+# Thread Vault (thread.taufik.fyi)
+
+Laman statik (GitHub Pages, tiada build). `index.html` + `data/<siri>.js` (dimuat lazy) + `tools/` (penukar docx dan pembersih).
+
+## Peraturan wajib
+
+- **Setiap skrip baru WAJIB ada `images` (ikut peraturan langkah 4) sebelum commit.**
+  Jana dengan `python3 -I tools/jana_imej.py` (idempotent), lepas tu semak sampel dan betulkan jika perlu.
+  - `images = {bg:[{id,name,prompt}], props:[{id,name,prompt,star}]}`; LATAR 12-16 ikut aliran cerita, OBJEK 4-8, ★ pada objek utama.
+  - Skrip yang sebut emas/GAP/Public Gold: penutup wajib ada latar emas (bilik kebal, kedai emas moden, rumah selesa), objek yang bertukar versi emas, dan jongkong emas 1 kg.
+  - DILARANG dalam prompt: orang/muka, teks/logo/jenama, watak berhak cipta, haiwan dalam LATAR, em dash.
+  - Ayat prompt bahasa Inggeris, 1-2 ayat. Jongkong emas kekal "999.9" (medan `images` tidak disentuh oleh `buang_emdash.py`).
+- Tiada em dash (U+2014) dalam kandungan; "999.9" jadi "999" dalam teks skrip. Jalankan `python3 -I tools/buang_emdash.py` selepas jana set baru.
+- Jangan ubah perkataan docx selain peraturan di atas. Id cerita mesti stabil (disimpan di localStorage `dahPost`).
+- Koleksi bukan-Sirah: buang cerita perang/Israel/Yahudi dan duplikat. Sirah dikecualikan.
+- Push ke branch kerja DAN `main`. Laporkan perenggan >500 aksara, cerita yang dilangkau, dan tema yang saya tetapkan.
+
+## Butang kad skrip
+
+Copy Thread, Image Prompt (panel: setup latar, latar #01.., setup objek, objek #01..), Tanda dah post. Tiada Copy Hook / Pecah 500.
