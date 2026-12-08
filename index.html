@@ -244,24 +244,24 @@ function card(s){
     setup('A · Setup latar (paste sekali)',SETUP_LATAR);
     var pre=s.siri+'-';
     function fn(x,jenis){return jenis==='bg'?pre+x.id+'_'+x.name:pre+'prop'+x.id.slice(1)+'_'+x.name}
-    function batches(arr,jenis,tajuk){ // 10 sekali, ikut had batch Gemini
+    function batches(arr,jenis,tajuk,setupTeks){ // 10 sekali, ikut had batch Gemini
       for(var i=0;i<arr.length;i+=10){
         (function(ch,i){
           var f=function(x){return jenis==='bg'?x.id.slice(2):x.id.slice(1)};
           var lbl='📋 Copy '+tajuk+' '+f(ch[0])+'–'+f(ch[ch.length-1])+' ('+ch.length+')';
           var r=el('div','row');var bt=el('button','btn pri',lbl);bt.type='button';
-          var txt=ch.map(function(x){return fn(x,jenis)+': '+x.prompt}).join('\n');
+          var txt=setupTeks+'\n\nGenerate all '+ch.length+' images below in this one turn. Name each file exactly as the label before the colon (with the .png extension), and give me all of them in a single .zip download.\n\n'+ch.map(function(x){return fn(x,jenis)+'.png: '+x.prompt}).join('\n');
           bt.onclick=function(){salin(txt,bt,lbl,'✓ Copied',1500)};
           r.appendChild(bt);pan.appendChild(r);
         })(arr.slice(i,i+10),i);
       }
     }
-    pan.appendChild(el('div','sec','B · Latar ('+im.bg.length+')'));
-    batches(im.bg,'bg','Latar');
+    pan.appendChild(el('div','sec','B · Latar ('+im.bg.length+')'));pan.appendChild(el('div','lbl','Butang biru: setup + arahan zip + senarai, terus paste 1 kali'));
+    batches(im.bg,'bg','Latar',SETUP_LATAR);
     im.bg.forEach(function(x){var nm=fn(x,'bg');pan.appendChild(item('#'+x.id.slice(2),nm,false,x.prompt,nm+': '+x.prompt))});
     setup('C · Setup objek (paste sekali)',SETUP_OBJEK);
-    pan.appendChild(el('div','sec','D · Objek ('+im.props.length+')'));
-    batches(im.props,'prop','Objek');
+    pan.appendChild(el('div','sec','D · Objek ('+im.props.length+')'));pan.appendChild(el('div','lbl','Butang biru: setup + arahan zip + senarai, terus paste 1 kali'));
+    batches(im.props,'prop','Objek',SETUP_OBJEK);
     im.props.forEach(function(x){var nm=fn(x,'prop');pan.appendChild(item('#'+x.id.slice(1),nm,x.star,x.prompt,nm+': '+x.prompt))});
   }
   function label(){b3.textContent=st.img[s.id]?'✕ Tutup Image Prompt':'🖼️ Image Prompt'}
