@@ -242,11 +242,27 @@ function card(s){
     pan.className='imgp';
     var im=s.images;
     setup('A · Setup latar (paste sekali)',SETUP_LATAR);
+    var pre=s.siri+'-';
+    function fn(x,jenis){return jenis==='bg'?pre+x.id+'_'+x.name:pre+'prop'+x.id.slice(1)+'_'+x.name}
+    function batches(arr,jenis,tajuk){ // 10 sekali, ikut had batch Gemini
+      for(var i=0;i<arr.length;i+=10){
+        (function(ch,i){
+          var f=function(x){return jenis==='bg'?x.id.slice(2):x.id.slice(1)};
+          var lbl='📋 Copy '+tajuk+' '+f(ch[0])+'–'+f(ch[ch.length-1])+' ('+ch.length+')';
+          var r=el('div','row');var bt=el('button','btn pri',lbl);bt.type='button';
+          var txt=ch.map(function(x){return fn(x,jenis)+': '+x.prompt}).join('\n');
+          bt.onclick=function(){salin(txt,bt,lbl,'✓ Copied',1500)};
+          r.appendChild(bt);pan.appendChild(r);
+        })(arr.slice(i,i+10),i);
+      }
+    }
     pan.appendChild(el('div','sec','B · Latar ('+im.bg.length+')'));
-    im.bg.forEach(function(x){var nm=x.id+'_'+x.name;pan.appendChild(item('#'+x.id.slice(2),nm,false,x.prompt,nm+': '+x.prompt))});
+    batches(im.bg,'bg','Latar');
+    im.bg.forEach(function(x){var nm=fn(x,'bg');pan.appendChild(item('#'+x.id.slice(2),nm,false,x.prompt,nm+': '+x.prompt))});
     setup('C · Setup objek (paste sekali)',SETUP_OBJEK);
     pan.appendChild(el('div','sec','D · Objek ('+im.props.length+')'));
-    im.props.forEach(function(x){var nm='prop_'+x.name;pan.appendChild(item('#'+x.id.slice(1),nm,x.star,x.prompt,nm+': '+x.prompt))});
+    batches(im.props,'prop','Objek');
+    im.props.forEach(function(x){var nm=fn(x,'prop');pan.appendChild(item('#'+x.id.slice(1),nm,x.star,x.prompt,nm+': '+x.prompt))});
   }
   function label(){b3.textContent=st.img[s.id]?'✕ Tutup Image Prompt':'🖼️ Image Prompt'}
   if(b3){
