@@ -242,7 +242,7 @@ function card(s){
     pan.className='imgp';
     var im=s.images;
     setup('A · Setup latar (paste sekali)',SETUP_LATAR);
-    var pre=s.siri+'-';
+    var pre=grupDari(s.siri)+'-'+String(s.no).padStart(2,'0')+'-';
     function fn(x,jenis){return jenis==='bg'?pre+x.id+'_'+x.name:pre+'prop'+x.id.slice(1)+'_'+x.name}
     function batches(arr,jenis,tajuk,setupTeks){ // 10 sekali, ikut had batch Gemini
       for(var i=0;i<arr.length;i+=10){

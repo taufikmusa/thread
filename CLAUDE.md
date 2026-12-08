@@ -17,4 +17,4 @@ Laman statik (GitHub Pages, tiada build). `index.html` + `data/<siri>.js` (dimua
 
 ## Butang kad skrip
 
-Copy Thread, Image Prompt (panel: setup latar, butang batch 10 sekali, latar #01.., setup objek, batch objek, objek #01..), Tanda dah post. Butang batch menyalin setup + arahan "satu .zip, nama fail .png" + senarai (paste sekali jalan di Gemini). Nama fail salinan: `<siri>-bg01_nama`, `<siri>-prop01_nama` (contoh `Studio-01-bg01_jalan_hujan`). Tiada Copy Hook / Pecah 500.
+Copy Thread, Image Prompt (panel: setup latar, butang batch 10 sekali, latar #01.., setup objek, batch objek, objek #01..), Tanda dah post. Butang batch menyalin setup + arahan "satu .zip, nama fail .png" + senarai (paste sekali jalan di Gemini). Nama fail salinan: `<Kumpulan>-<no cerita 2 digit>-bg01_nama` dan `...-prop01_nama` (contoh cerita no 2 dalam STUDIO: `Studio-02-bg01_jalan_hujan`; nombor ikut cerita 1-30 dalam set, bukan nombor set). Tiada Copy Hook / Pecah 500.
