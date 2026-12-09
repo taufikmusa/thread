@@ -22,8 +22,8 @@ Laman statik (GitHub Pages, tiada build). `index.html` + `data/<siri>.js` (dimua
 
 ## Panel set (atas senarai)
 
-"Semua Prompt Set": butang di atas setiap tab set, kumpul semua latar dan objek baru dalam set (tanpa ulang), dipecah batch 10, siap paste. Dibina dalam `renderSetAll()`.
+"Semua Prompt Set": butang di atas setiap tab set, kumpul semua latar dan objek baru dalam set (tanpa ulang), dipecah seimbang maks 30 imej satu prompt (`BATCH` dalam index.html), siap paste. Dibina dalam `renderSetAll()`.
 
 ## Butang kad skrip
 
-Copy Thread, Image Prompt (panel: setup latar, butang batch 10 sekali, latar #01.., setup objek, batch objek, objek #01..), Tanda dah post. Butang batch menyalin setup + arahan "satu .zip, nama fail .png" + senarai (paste sekali jalan di Gemini). Nama fail salinan: `<Kumpulan>-<no cerita 2 digit>-bg01_nama` dan `...-prop01_nama` (contoh cerita no 2 dalam STUDIO: `Studio-02-bg01_jalan_hujan`; nombor ikut cerita 1-30 dalam set, bukan nombor set). Tiada Copy Hook / Pecah 500.
+Copy Thread, Image Prompt (panel: setup latar, butang batch (maks 30), latar #01.., setup objek, batch objek, objek #01..), Tanda dah post. Butang batch menyalin setup + arahan "satu .zip, nama fail .png" + senarai (paste sekali jalan di Gemini). Nama fail salinan: `<Kumpulan>-<no cerita 2 digit>-bg01_nama` dan `...-prop01_nama` (contoh cerita no 2 dalam STUDIO: `Studio-02-bg01_jalan_hujan`; nombor ikut cerita 1-30 dalam set, bukan nombor set). Tiada Copy Hook / Pecah 500.

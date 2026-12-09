@@ -290,8 +290,9 @@ function card(s){
   }
   return c;
 }
-function bahagi(arr){ // pecah seimbang, maks 10 satu batch (cth. 11 -> 6+5, 21 -> 7+7+7)
-  var nb=Math.ceil(arr.length/10),out=[],i=0;
+var BATCH=30; // imej maksimum satu prompt
+function bahagi(arr){ // pecah seimbang, maks BATCH satu batch (cth. 31 -> 16+15)
+  var nb=Math.ceil(arr.length/BATCH),out=[],i=0;
   for(var k=0;k<nb;k++){var n=Math.floor(arr.length/nb)+(k<arr.length%nb?1:0);out.push(arr.slice(i,i+n));i+=n}
   return out;
 }
