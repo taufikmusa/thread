@@ -256,7 +256,7 @@ function card(s){
     }
     function batches(arr,jenis,tajuk,setupTeks){ // 10 sekali, ikut had batch Gemini; hanya yang baru
       var b=baru(arr);
-      for(var i=0;i<b.length;i+=10){
+      bahagi(b).forEach(function(ch){
         (function(ch){
           var f=function(x){return jenis==='bg'?x.id.slice(2):x.id.slice(1)};
           var lbl='📋 Copy '+tajuk+' '+f(ch[0])+'–'+f(ch[ch.length-1])+' ('+ch.length+')';
@@ -264,8 +264,8 @@ function card(s){
           var txt=(setupTeks?setupTeks+'\n\n':'')+'Generate all '+ch.length+' images below in this one turn. Name each file exactly as the label before the colon (with the .png extension), and give me all of them in a single .zip download.\n\n'+ch.map(function(x){return fn(x,jenis)+'.png: '+pt(x,jenis)}).join('\n');
           bt.onclick=function(){salin(txt,bt,lbl,'✓ Copied',1500)};
           r.appendChild(bt);pan.appendChild(r);
-        })(b.slice(i,i+10));
-      }
+        })(ch);
+      });
       if(!b.length)pan.appendChild(el('div','lbl','Semua imej bahagian ni dah ada dalam cerita lain set ni.'));
     }
     pan.appendChild(el('div','sec','Latar ('+im.bg.length+', '+baru(im.bg).length+' baru)'));
@@ -290,6 +290,11 @@ function card(s){
   }
   return c;
 }
+function bahagi(arr){ // pecah seimbang, maks 10 satu batch (cth. 11 -> 6+5, 21 -> 7+7+7)
+  var nb=Math.ceil(arr.length/10),out=[],i=0;
+  for(var k=0;k<nb;k++){var n=Math.floor(arr.length/nb)+(k<arr.length%nb?1:0);out.push(arr.slice(i,i+n));i+=n}
+  return out;
+}
 function renderSetAll(tabS){
   var box=$('setall');box.textContent='';box.className='';
   var ok=tabS.filter(function(x){return x.images});
@@ -312,8 +317,8 @@ function renderSetAll(tabS){
   function seksyen(judul,arr,setupTeks){
     box.appendChild(el('div','lbl',judul+' ('+arr.length+')'));
     if(!arr.length){box.appendChild(el('p','lok','Tiada imej baru.'));return}
-    var nb=Math.ceil(arr.length/10);
-    for(var i=0;i<arr.length;i+=10){
+    var cs=bahagi(arr),nb=cs.length;
+    cs.forEach(function(ch,i){
       (function(ch,k){
         var lbl='📋 Batch '+k+'/'+nb+' · '+ch.length+' imej';
         var r=el('div','row');var bt=el('button','btn pri',lbl);bt.type='button';
@@ -321,8 +326,8 @@ function renderSetAll(tabS){
         bt.onclick=function(){salin(txt,bt,lbl,'✓ Copied',1500)};
         r.appendChild(bt);box.appendChild(r);
         var nm=el('p','lok',ch.map(function(x){return x.fn}).join(', '));nm.style.margin='4px 0 0';nm.style.fontSize='12px';box.appendChild(nm);
-      })(arr.slice(i,i+10),i/10+1);
-    }
+      })(ch,i+1);
+    });
   }
   seksyen('Latar (gaya kartun 2D, paste terus)',bg,'');
   seksyen('Objek (setup objek + senarai, paste terus)',pr,SETUP_OBJEK);
