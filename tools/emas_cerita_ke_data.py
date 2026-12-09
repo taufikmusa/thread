@@ -49,7 +49,7 @@ def main():
             meta = P[0]; k = 1
             if len(P[1]) <= 3:                                   # kata terpotong (cth. 'meningka' + 't')
                 meta += P[1]; k = 2
-            mm = re.match(r'Watak:\s*(.+?)\s*\|\s*Profesion:\s*(.+?)\s*\|\s*Angle:\s*(.+)$', meta)
+            mm = re.match(r'Watak:\s*(.+?)\s*\|\s*Profesion:\s*(.+?)\s*\|\s*(?:Prinsip\s*&\s*)?Angle:\s*(.+)$', meta)
             assert mm, f'Cerita {n+1}: meta {meta!r}'
             watak, prof, fokus = mm.groups(); body = P[k:]
         elif P[0] == 'Parameter':
