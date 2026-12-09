@@ -22,7 +22,7 @@ Laman statik (GitHub Pages, tiada build). `index.html` + `data/<siri>.js` (dimua
 
 ## Panel set (atas senarai)
 
-"Semua Prompt Set": butang di atas setiap tab set, kumpul semua latar dan objek baru dalam set (tanpa ulang), dipecah seimbang maks 30 imej satu prompt (`BATCH` dalam index.html), siap paste. Dibina dalam `renderSetAll()`.
+"Semua Prompt Set": butang di atas setiap tab set, kumpul semua latar dan objek baru dalam set (tanpa ulang), dipecah seimbang kepada 3 prompt setiap bahagian (latar 3, objek 3; tiada had 30), siap paste. Panel dalam cerita: maks `BATCH`=30. Dibina dalam `renderSetAll()`.
 
 ## Butang kad skrip
 

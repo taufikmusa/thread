@@ -291,8 +291,8 @@ function card(s){
   return c;
 }
 var BATCH=30; // imej maksimum satu prompt
-function bahagi(arr){ // pecah seimbang, maks BATCH satu batch (cth. 31 -> 16+15)
-  var nb=Math.ceil(arr.length/BATCH),out=[],i=0;
+function bahagi(arr,tetap){ // pecah seimbang; `tetap` = bilangan batch tetap (panel set), lain-lain maks BATCH satu batch
+  var nb=tetap?Math.min(tetap,arr.length):Math.ceil(arr.length/BATCH),out=[],i=0;
   for(var k=0;k<nb;k++){var n=Math.floor(arr.length/nb)+(k<arr.length%nb?1:0);out.push(arr.slice(i,i+n));i+=n}
   return out;
 }
@@ -318,7 +318,7 @@ function renderSetAll(tabS){
   function seksyen(judul,arr,setupTeks){
     box.appendChild(el('div','lbl',judul+' ('+arr.length+')'));
     if(!arr.length){box.appendChild(el('p','lok','Tiada imej baru.'));return}
-    var cs=bahagi(arr),nb=cs.length;
+    var cs=bahagi(arr,3),nb=cs.length;
     cs.forEach(function(ch,i){
       (function(ch,k){
         var lbl='📋 Batch '+k+'/'+nb+' · '+ch.length+' imej';
