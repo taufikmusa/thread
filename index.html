@@ -68,6 +68,8 @@ main{padding:16px}
 .imi .t{font-size:14px;line-height:1.45;overflow-wrap:anywhere}
 .imi .btn{flex:none;min-height:40px;padding:8px 12px}
 .imi.set{border-style:dashed}
+.imi.dup{background:transparent;border-style:dotted;opacity:.75}
+.imi.dup .t{font-size:13px;color:var(--muted)}
 .empty{text-align:center;color:var(--muted);padding:40px 0}
 .count{font-size:13px;color:var(--muted);margin:0 0 12px}
 footer{padding:24px 16px 40px;text-align:center;font-size:12px;color:var(--muted)}
@@ -118,7 +120,7 @@ if(tabList().indexOf(st.tab)<0)st.tab=tabList()[0]||'Archive';
 var $=function(id){return document.getElementById(id)};
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 
-var SETUP_LATAR='For every image I request in this chat, follow this style: Photorealistic photograph, natural cinematic lighting, realistic colours and textures, shot on a full-frame camera, shallow depth of field. Vertical 9:16 portrait, 1080x1920. Leave open empty space in the lower-middle area. No people, no animals, no text, no logos, no brand names, no watermark. Reply only with the image.';
+var STYLE_LATAR=' Flat 2D cartoon illustration, clean modern explainer-cartoon background art, bright saturated colours, clean dark outlines, simple shapes. Vertical 9:16 portrait, 1080x1920. Leave open empty space in the lower-middle area for characters to stand. No people, no characters, no text, no logos, no watermark.';
 var SETUP_OBJEK='For every image I request in this chat, follow this style: Photorealistic product-style photo of a single object, front view facing the camera, sharp focus, soft studio light, whole object visible with a small margin. Isolated on a plain solid bright green background (#00FF00), no shadow, no text, no logo, no brand name. Vertical 9:16. Reply only with the image.';
 function teksPenuh(s){return s.hook+'\n\n'+s.body.join('\n\n')}
 function salin(t,btn,lbl,done,ms){
@@ -241,28 +243,43 @@ function card(s){
     if(!st.img[s.id]||!s.images)return;
     pan.className='imgp';
     var im=s.images;
-    setup('A · Setup latar (paste sekali)',SETUP_LATAR);
     var pre=grupDari(s.siri)+'-'+String(s.no).padStart(2,'0')+'-';
-    function fn(x,jenis){return jenis==='bg'?pre+x.id+'_'+x.name:pre+'prop'+x.id.slice(1)+'_'+x.name}
-    function batches(arr,jenis,tajuk,setupTeks){ // 10 sekali, ikut had batch Gemini
-      for(var i=0;i<arr.length;i+=10){
-        (function(ch,i){
+    function fn(x,jenis){return x.dup?x.dup:(jenis==='bg'?pre+x.id+'_'+x.name:pre+'prop'+x.id.slice(1)+'_'+x.name)}
+    function pt(x,jenis){return jenis==='bg'?x.prompt+STYLE_LATAR:x.prompt}
+    function baru(arr){return arr.filter(function(x){return !x.dup})}
+    function dupItem(no,x,jenis){
+      var w=el('div','imi dup'),h=el('div','h'),n=el('div','nm');
+      n.appendChild(el('i',null,no));if(x.star)n.appendChild(el('b',null,'★'));n.appendChild(document.createTextNode('♻ Guna semula: '+x.dup));
+      h.appendChild(n);w.appendChild(h);w.appendChild(el('div','t','Sama dengan imej dalam cerita lain set ni. Tak perlu jana lagi.'));return w;
+    }
+    function batches(arr,jenis,tajuk,setupTeks){ // 10 sekali, ikut had batch Gemini; hanya yang baru
+      var b=baru(arr);
+      for(var i=0;i<b.length;i+=10){
+        (function(ch){
           var f=function(x){return jenis==='bg'?x.id.slice(2):x.id.slice(1)};
           var lbl='📋 Copy '+tajuk+' '+f(ch[0])+'–'+f(ch[ch.length-1])+' ('+ch.length+')';
           var r=el('div','row');var bt=el('button','btn pri',lbl);bt.type='button';
-          var txt=setupTeks+'\n\nGenerate all '+ch.length+' images below in this one turn. Name each file exactly as the label before the colon (with the .png extension), and give me all of them in a single .zip download.\n\n'+ch.map(function(x){return fn(x,jenis)+'.png: '+x.prompt}).join('\n');
+          var txt=(setupTeks?setupTeks+'\n\n':'')+'Generate all '+ch.length+' images below in this one turn. Name each file exactly as the label before the colon (with the .png extension), and give me all of them in a single .zip download.\n\n'+ch.map(function(x){return fn(x,jenis)+'.png: '+pt(x,jenis)}).join('\n');
           bt.onclick=function(){salin(txt,bt,lbl,'✓ Copied',1500)};
           r.appendChild(bt);pan.appendChild(r);
-        })(arr.slice(i,i+10),i);
+        })(b.slice(i,i+10));
       }
+      if(!b.length)pan.appendChild(el('div','lbl','Semua imej bahagian ni dah ada dalam cerita lain set ni.'));
     }
-    pan.appendChild(el('div','sec','B · Latar ('+im.bg.length+')'));pan.appendChild(el('div','lbl','Butang biru: setup + arahan zip + senarai, terus paste 1 kali'));
-    batches(im.bg,'bg','Latar',SETUP_LATAR);
-    im.bg.forEach(function(x){var nm=fn(x,'bg');pan.appendChild(item('#'+x.id.slice(2),nm,false,x.prompt,nm+': '+x.prompt))});
-    setup('C · Setup objek (paste sekali)',SETUP_OBJEK);
-    pan.appendChild(el('div','sec','D · Objek ('+im.props.length+')'));pan.appendChild(el('div','lbl','Butang biru: setup + arahan zip + senarai, terus paste 1 kali'));
+    pan.appendChild(el('div','sec','Latar ('+im.bg.length+', '+baru(im.bg).length+' baru)'));
+    pan.appendChild(el('div','lbl','Gaya kartun 2D dah ada dalam setiap prompt. Butang biru: arahan zip + senarai, terus paste 1 kali'));
+    batches(im.bg,'bg','Latar','');
+    im.bg.forEach(function(x){
+      if(x.dup){pan.appendChild(dupItem('#'+x.id.slice(2),x,'bg'));return}
+      var nm=fn(x,'bg');pan.appendChild(item('#'+x.id.slice(2),nm,false,pt(x,'bg'),nm+': '+pt(x,'bg')));
+    });
+    setup('Setup objek (paste sekali)',SETUP_OBJEK);
+    pan.appendChild(el('div','sec','Objek ('+im.props.length+', '+baru(im.props).length+' baru)'));pan.appendChild(el('div','lbl','Butang biru: setup + arahan zip + senarai, terus paste 1 kali'));
     batches(im.props,'prop','Objek',SETUP_OBJEK);
-    im.props.forEach(function(x){var nm=fn(x,'prop');pan.appendChild(item('#'+x.id.slice(1),nm,x.star,x.prompt,nm+': '+x.prompt))});
+    im.props.forEach(function(x){
+      if(x.dup){pan.appendChild(dupItem('#'+x.id.slice(1),x,'prop'));return}
+      var nm=fn(x,'prop');pan.appendChild(item('#'+x.id.slice(1),nm,x.star,x.prompt,nm+': '+x.prompt));
+    });
   }
   function label(){b3.textContent=st.img[s.id]?'✕ Tutup Image Prompt':'🖼️ Image Prompt'}
   if(b3){

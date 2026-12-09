@@ -136,6 +136,24 @@ E('pasar_lama', r'\bpasar\b|berniaga|perniagaan|dagang|peniaga|jual beli', 'brow
 E('bukit_uhud', r'uhud|\bhira\b|lereng|puncak', 'grey|stone', 'A rocky hill slope at sunrise with long shadows and scattered stones', 'o')
 E('bendera', r'bendera|panji|perisai|kepimpinan|pemimpin', 'red|flag on a pole with no markings', 'A hilltop with a flagpole and a wide cloudy sky', 'o')
 
+# ---------- profesion / tempat kerja (watak cerita Emas) ----------
+E('lori', r'\blori\b|tangki minyak|pemandu lori|kontena', 'red|tanker lorry', 'A highway truck stop at dawn with a parked tanker lorry and an empty road')
+E('ehailing', r'e-hailing|teksi|grab\b|penumpang', 'white|car with a phone holder on the dashboard', 'A city curb at night with a parked car and glowing shop lights behind it')
+E('nelayan', r'nelayan|jaring|pukat|bot nelayan', 'wooden|small fishing boat', 'A wooden fishing boat on a calm sea at dawn with a pink horizon')
+E('ladang', r'petani|ladang|sawit|pekebun|padi|sawah|tanaman', 'green|oil palm fruit bunch', 'An oil palm plantation road under a bright blue sky with rows of palms')
+E('pasar_malam', r'pasar malam|peniaga|penjaja|gerai|kedai runcit|runcit', 'striped|stall umbrella', 'A pasar malam row of empty stalls under strings of warm lights')
+E('bomba', r'bomba|polis|pengawal keselamatan|pengawal|konstabel', 'red|fire extinguisher', 'A fire station garage with a red fire engine parked and the doors wide open', 'o')
+E('gunting', r'gunting rambut|kedai gunting|tukang gunting|salon', 'steel|pair of scissors', 'A barber shop interior with a chair, a big mirror and a row of combs', 'i')
+E('studio_kreatif', r'pereka|grafik|freelancer|pekerja bebas|penulis lepas|kreatif|jurugambar', 'black|drawing tablet', 'A creative home studio desk with a drawing tablet, plants and a lamp', 'i')
+E('juruelektrik', r'juruelektrik|kabel elektrik|menara telekomunikasi|menara|talian', 'orange|spool of cable', 'A tall utility pole against an evening sky with cables stretching across', 'o')
+E('lukisan_pelan', r'jurutera|arkitek|jurukur|pelan|kejuruteraan', 'white|rolled blueprint', 'A drafting desk with rolled blueprints, a ruler and a lamp', 'i')
+E('farmasi', r'farmasi|jururawat|pembantu perubatan|wad\b', 'white|first aid box', 'A clean pharmacy counter with neat shelves of unlabelled boxes', 'i')
+E('dapur_kedai', r'tukang masak|chef|tukang roti|pembuat kek|kedai kek|kafe', 'white|chef hat', 'A restaurant kitchen with steel counters and hanging pots', 'i')
+E('tukang', r'tukang|mekanik|bengkel|tukang kayu|pembaikan|kimpalan', 'orange|toolbox', 'A tidy workshop with a workbench, hanging tools and a wooden stool', 'i')
+E('pasar_raya_rak', r'pasar raya|juruwang|kaunter bayaran|troli', 'red|shopping trolley', 'A supermarket checkout lane, empty and brightly lit', 'i')
+E('sekolah_guru', r'cikgu|pensyarah|tadika|pengetua', 'wooden|school desk', 'A bright classroom with a green board with no writing and rows of wooden desks', 'i')
+E('lapangan_terbang', r'juruterbang|anak kapal|pramugari|juruteknik penerbangan|hangar', 'white|small airplane', 'An aircraft hangar with a parked plane and high windows letting in daylight', 'i')
+
 # ---------- haiwan (prop sahaja; latar tiada haiwan) ----------
 E('burung', r'burung|gagak|helang|merpati|\bayam\b|\bitik\b|angsa|bangau', 'black|crow', None)
 E('anjing', r'anjing(?! laut)|puppy|serigala', 'brown|dog sitting upright', None)
@@ -164,7 +182,23 @@ UMUM = [
     ('stesen_minyak', 'A petrol station forecourt at dusk with empty pumps and no signs or brand names', 'o'),
     ('lorong_belakang', 'A narrow back lane of a Malaysian shophouse row with a metal shutter and a wet pavement', 'o'),
     ('jambatan_sungai', 'A pedestrian bridge over a calm river with the city lights in the distance', 'o'),
-]
+
+    ('kedai_runcit', 'A small Malaysian sundry shop with open shelves, a counter and a bright hanging sign with no text', 'o'),
+    ('bus_stop_hujan', 'A bus stop bench by a wet road with raindrops falling and a lamp post glowing', 'f'),
+    ('padang_sekolah', 'A school field with a football goalpost, a running track and a clear sky', 'o'),
+    ('surau_luar', 'A small neighbourhood prayer room building with a green roof and palm trees', 'o'),
+    ('lorong_kedai', 'A shophouse corridor with five-foot-way arches, tiled floor and hanging lanterns', 'o'),
+    ('tangga_flat', 'A low-cost flat stairwell with colourful railings and potted plants', 'o'),
+    ('kolam_ikan', 'A neighbourhood pond with lily pads, a wooden bridge and soft light', 'o'),
+    ('lobi_bangunan', 'A modern building lobby with a marble floor, a plant and a glass door', 'i'),
+    ('bilik_anak', 'A bedroom with a bunk bed, toys on the floor and a colourful rug', 'i'),
+    ('beranda_rumah', 'A house veranda with a rocking chair, potted plants and a view of the garden', 'o'),
+    ('hentian_rehat', 'A highway rest stop with picnic tables, trees and a quiet car park', 'o'),
+    ('dapur_pagi', 'A kitchen at breakfast time with a kettle, bread and a window full of light', 'i'),
+    ('jalan_kampung', 'A quiet kampung road with wooden houses on stilts and banana trees', 'o'),
+    ('pejabat_malam', 'An office floor at night with a few desk lamps still on and a view of the city', 'f'),
+    ('stesen_bas', 'A busy-looking but empty bus terminal with rows of bus bays and a high roof', 'o'),
+    ('dewan_makan', 'A school canteen with long tables, benches and a service counter', 'i'),]
 
 SIRAH = [
     ('gurun_subuh', 'Wide golden desert dunes at dawn with a pale pink sky and long soft shadows', 'f'),

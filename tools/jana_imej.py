@@ -85,6 +85,9 @@ def fasa(t):
     return 0 if t < 0.2 else 1 if t < 0.45 else 2 if t < 0.8 else 3
 
 
+SEED = [0]
+
+
 def hias(scene, jenis, slug, t, idx, mood):
     if slug in TETAP_F or LIT_TETAP.search(scene):
         jenis = 'f'
@@ -92,7 +95,7 @@ def hias(scene, jenis, slug, t, idx, mood):
         s = scene
     else:
         pool = (LUAR if jenis == 'o' else DALAM)[fasa(t)]
-        s = '%s, %s' % (scene, pool[idx % len(pool)])
+        s = '%s, %s' % (scene, pool[(idx + SEED[0]) % len(pool)])
     s = s.rstrip('.') + '.'
     if mood and 'mood' not in scene:
         s += ' ' + mood
@@ -104,9 +107,10 @@ def jana(a):
     n = len(paras)
     teks = [p.lower() for p in paras]
     penuh = ' '.join(teks)
-    tajuk = a['tajuk'].lower()
+    tajuk = (a['tajuk'] + ' ' + a.get('lokasi', '') + ' ' + a.get('subtema', '')).lower()
     sirah = a['siri'].startswith('Sirah')
     sd = seed(a)
+    SEED[0] = sd
     emas = bool(EMAS_RE.search(penuh))
 
     # ---- anggaran struktur ----
@@ -155,6 +159,9 @@ def jana(a):
                     pool += lst
         if not sirah:
             pool += LX.UMUM
+        if pool:
+            r0 = (sd + len(bg) * 7) % len(pool)
+            pool = pool[r0:] + pool[:r0]
         for slug, scene, jenis in pool:
             if slug not in terpakai and not any(b[1] == scene for b in bg):
                 tambah(slug, scene, jenis, fas)
@@ -229,8 +236,8 @@ def jana(a):
             mood = 'Curious everyday mood.' if t < 0.3 else ('Slightly tense mood.' if t < 0.55 else 'Quiet thoughtful mood.')
         else:
             mood = MOOD.get(fas, '')
-        prompt = hias(scene, jenis, slug, t, i, mood)
-        bgs.append({'id': 'bg%02d' % (i + 1), 'name': slug, 'prompt': prompt})
+        prompt = hias(scene, jenis, slug, t, i, '')      # gaya kartun 2D ditambah oleh index.html semasa paparan/salin
+        bgs.append({'id': 'bg%02d' % (i + 1), 'name': slug, 'prompt': prompt, '_k': prompt})
 
     # ---- OBJEK ----
     kucing_n = len(re.findall(r'kucing', penuh)) + (9 if a['siri'].startswith('Kucing') or 'cat' in tajuk or 'kucing' in tajuk else 0)
@@ -311,12 +318,38 @@ def semak(a, im):
         assert any(p['name'].endswith('_emas') and p['name'] != 'jongkong_emas' for p in im['props'])
 
 
+def dedup(items):
+    """Dalam SATU set (satu fail siri): latar/objek yang sama tidak dijana dua kali.
+    Kemunculan pertama simpan `prompt`; yang berulang diganti `dup` = nama fail asal (guna semula)."""
+    seen = {}
+    ulang = 0
+    for it in sorted(items, key=lambda x: x['no']):
+        pre = '%s-%02d-' % (it['siri'].split('-')[0], it['no'])
+        im = it['images']
+        for b in im['bg']:
+            k = ('bg', b.pop('_k'))
+            fnm = pre + b['id'] + '_' + b['name']
+            if k in seen:
+                b['dup'] = seen[k]; del b['prompt']; ulang += 1
+            else:
+                seen[k] = fnm
+        for p in im['props']:
+            k = ('prop', p['prompt'])
+            fnm = pre + 'prop' + p['id'][1:] + '_' + p['name']
+            if k in seen:
+                p['dup'] = seen[k]; del p['prompt']; ulang += 1
+            else:
+                seen[k] = fnm
+    return ulang
+
+
 def main():
     cuba = '--cuba' in sys.argv
     fail_arg = sys.argv[sys.argv.index('--fail') + 1] if '--fail' in sys.argv else None
     akar = os.path.join(here, '..', 'data')
     fails = [fail_arg] if fail_arg else sorted(glob.glob(os.path.join(akar, '*.js')))
     jumlah = 0
+    ulang_jumlah = [0]
     for fp in fails:
         if fp.endswith('index.js'):
             continue
@@ -328,9 +361,10 @@ def main():
             it.pop('images', None)
             it['images'] = im
             jumlah += 1
+        ulang_jumlah[0] += dedup(its)
         if not cuba:
             open(fp, 'w', encoding='utf8').write('(window.STORIES=window.STORIES||[]).push(\n' + ',\n'.join(json.dumps(i, ensure_ascii=False) for i in its) + '\n);\n')
-    print(f'{jumlah} skrip diberi images' + (' (cuba, tiada tulis)' if cuba else ''))
+    print(f'{ulang_jumlah[0]} latar/objek berulang dalam set ditanda guna semula;', f'{jumlah} skrip diberi images' + (' (cuba, tiada tulis)' if cuba else ''))
 
 
 if __name__ == '__main__':
