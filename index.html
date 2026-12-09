@@ -67,6 +67,7 @@ main{padding:16px}
 .imi .nm b{color:#B8860B;margin-right:4px}
 .imi .t{font-size:14px;line-height:1.45;overflow-wrap:anywhere}
 .imi .btn{flex:none;min-height:40px;padding:8px 12px}
+.setall{background:var(--yellow-lt);border-color:var(--yellow-dk)}
 .imi.set{border-style:dashed}
 .imi.dup{background:transparent;border-style:dotted;opacity:.75}
 .imi.dup .t{font-size:13px;color:var(--muted)}
@@ -96,6 +97,7 @@ footer{padding:24px 16px 40px;text-align:center;font-size:12px;color:var(--muted
 
 <main><div class="wrap">
   <div id="hari"></div>
+  <div id="setall"></div>
   <p class="count" id="count"></p>
   <div id="list"></div>
   <div class="empty" id="empty" hidden>Tiada kisah padan. Cuba kata kunci lain.</div>
@@ -113,7 +115,7 @@ function sv(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 var NAMA_GRUP={Kenapa:'Kenapa',Studio:'STUDIO',GAP:'GAP',KenapaGAP:'KENAPA+GAP',KisahBenar:'Kisah Benar',Sirah:'Sirah',Emas:'Emas',Variasi:'Variasi',Kucing:'Kucing',Random:'RANDOM'},LABEL_ITEM={Kenapa:'Cerita',Studio:'Skrip',GAP:'Cerita',KenapaGAP:'Cerita',KisahBenar:'Kisah',Sirah:'Cerita',Emas:'Set',Variasi:'Cerita',Kucing:'Cerita',Random:'Skrip'};
 function grupDari(n){return n.split('-')[0]}
 var GRUP=[];TABS.forEach(function(n){var g=grupDari(n);if(GRUP.indexOf(g)<0)GRUP.push(g)});
-var st={grup:ld('grup',GRUP[0]),tab:ld('tab',TABS[0]||'Archive'),q:'',tema:'Semua',status:'all',n:PAGE,dah:ld('dahPost',{}),open:{},img:{}};
+var st={grup:ld('grup',GRUP[0]),tab:ld('tab',TABS[0]||'Archive'),q:'',tema:'Semua',status:'all',n:PAGE,dah:ld('dahPost',{}),open:{},img:{},setOpen:{}};
 if(TABS.indexOf(st.tab)>=0)st.grup=grupDari(st.tab);
 if(GRUP.indexOf(st.grup)<0)st.grup=GRUP[0];
 if(tabList().indexOf(st.tab)<0)st.tab=tabList()[0]||'Archive';
@@ -288,11 +290,48 @@ function card(s){
   }
   return c;
 }
+function renderSetAll(tabS){
+  var box=$('setall');box.textContent='';box.className='';
+  var ok=tabS.filter(function(x){return x.images});
+  if(!ok.length||st.tab==='Archive')return;
+  ok=ok.slice().sort(function(a,b){return a.no-b.no});
+  var bg=[],pr=[];
+  ok.forEach(function(x){
+    var pre=grupDari(x.siri)+'-'+String(x.no).padStart(2,'0')+'-';
+    x.images.bg.forEach(function(b){if(!b.dup)bg.push({fn:pre+b.id+'_'+b.name,p:b.prompt+STYLE_LATAR})});
+    x.images.props.forEach(function(b){if(!b.dup)pr.push({fn:pre+'prop'+b.id.slice(1)+'_'+b.name,p:b.prompt})});
+  });
+  box.className='card setall';
+  var open=!!st.setOpen[st.tab];
+  var h=el('div','row');h.style.marginTop='0';
+  var tg=el('button','btn pri',(open?'✕ Tutup':'🖼️ Semua Prompt Set')+' · '+bg.length+' latar, '+pr.length+' objek (tanpa ulang)');tg.type='button';
+  tg.onclick=function(){st.setOpen[st.tab]=!st.setOpen[st.tab];renderSetAll(tabS)};
+  h.appendChild(tg);box.appendChild(h);
+  if(!open)return;
+  var ARAHAN=function(n){return 'Generate all '+n+' images below in this one turn. Name each file exactly as the label before the colon (with the .png extension), and give me all of them in a single .zip download.\n\n'};
+  function seksyen(judul,arr,setupTeks){
+    box.appendChild(el('div','lbl',judul+' ('+arr.length+')'));
+    if(!arr.length){box.appendChild(el('p','lok','Tiada imej baru.'));return}
+    var nb=Math.ceil(arr.length/10);
+    for(var i=0;i<arr.length;i+=10){
+      (function(ch,k){
+        var lbl='📋 Batch '+k+'/'+nb+' · '+ch.length+' imej';
+        var r=el('div','row');var bt=el('button','btn pri',lbl);bt.type='button';
+        var txt=(setupTeks?setupTeks+'\n\n':'')+ARAHAN(ch.length)+ch.map(function(x){return x.fn+'.png: '+x.p}).join('\n');
+        bt.onclick=function(){salin(txt,bt,lbl,'✓ Copied',1500)};
+        r.appendChild(bt);box.appendChild(r);
+        var nm=el('p','lok',ch.map(function(x){return x.fn}).join(', '));nm.style.margin='4px 0 0';nm.style.fontSize='12px';box.appendChild(nm);
+      })(arr.slice(i,i+10),i/10+1);
+    }
+  }
+  seksyen('Latar (gaya kartun 2D, paste terus)',bg,'');
+  seksyen('Objek (setup objek + senarai, paste terus)',pr,SETUP_OBJEK);
+}
 function render(){
   renderTabs();renderChips();
   var list=filtered(),tabS=S.filter(inTab),dah=tabS.filter(function(s){return st.dah[s.id]}).length;
   $('kira').textContent=dah+' / '+tabS.length+' dah post';
-  renderHari();
+  renderHari();renderSetAll(tabS);
   $('count').textContent=list.length+' kisah';
   var L=$('list');L.textContent='';
   list.slice(0,st.n).forEach(function(s){L.appendChild(card(s))});

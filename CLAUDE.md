@@ -20,6 +20,10 @@ Laman statik (GitHub Pages, tiada build). `index.html` + `data/<siri>.js` (dimua
 - Latar: gaya "Flat 2D cartoon illustration ..." ditambah oleh `index.html` (`STYLE_LATAR`) pada setiap prompt latar semasa paparan/salin; data hanya simpan ayat babak. Objek kekal gaya foto skrin hijau.
 - Dalam SATU set (satu fail `data/<siri>.js`) imej yang sama tidak dijana dua kali: `jana_imej.py` tanda item berulang dengan `dup` (nama fail asal), tiada `prompt`, dan UI papar "Guna semula". Tak merentas set.
 
+## Panel set (atas senarai)
+
+"Semua Prompt Set": butang di atas setiap tab set, kumpul semua latar dan objek baru dalam set (tanpa ulang), dipecah batch 10, siap paste. Dibina dalam `renderSetAll()`.
+
 ## Butang kad skrip
 
 Copy Thread, Image Prompt (panel: setup latar, butang batch 10 sekali, latar #01.., setup objek, batch objek, objek #01..), Tanda dah post. Butang batch menyalin setup + arahan "satu .zip, nama fail .png" + senarai (paste sekali jalan di Gemini). Nama fail salinan: `<Kumpulan>-<no cerita 2 digit>-bg01_nama` dan `...-prop01_nama` (contoh cerita no 2 dalam STUDIO: `Studio-02-bg01_jalan_hujan`; nombor ikut cerita 1-30 dalam set, bukan nombor set). Tiada Copy Hook / Pecah 500.
