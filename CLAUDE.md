@@ -26,8 +26,8 @@ Laman statik (GitHub Pages, tiada build). `index.html` + `data/<siri>.js` (dimua
 
 ## Butang Carousel
 
-"🎠 Carousel 7 Slide" pada setiap kad: salin satu prompt Gemini (7 imej 1:1, watermark kecil "@taufikpg" tengah bawah, teks slaid dari skrip, zip, nama fail `<Kumpulan>-<no>-carousel01.png`..07). Dibina oleh `promptCarousel()` dalam index.html; tiada data tambahan.
+"🎠 Carousel 7 Slide" pada setiap kad: salin satu prompt Gemini (7 imej 1:1, latar foto realistik Malaysia BUKAN kartun, overlay gelap + teks putih/kuning, watermark kecil "@taufikpg" tengah bawah, teks slaid dari skrip, zip, nama fail `<Kumpulan>-<no>-carousel01.png`..07). Dibina oleh `promptCarousel()` dalam index.html; tiada data tambahan.
 
 ## Butang kad skrip
 
-Copy Thread, Image Prompt (panel: setup latar, butang batch (maks 30), latar #01.., setup objek, batch objek, objek #01..), Tanda dah post. Butang batch menyalin setup + arahan "satu .zip, nama fail .png" + senarai (paste sekali jalan di Gemini). Nama fail salinan: `<Kumpulan>-<no cerita 2 digit>-bg01_nama` dan `...-prop01_nama` (contoh cerita no 2 dalam STUDIO: `Studio-02-bg01_jalan_hujan`; nombor ikut cerita 1-30 dalam set, bukan nombor set). Tiada Copy Hook / Pecah 500.
+Copy Thread, Carousel 7 Slide, Tanda dah post (butang Image Prompt per kad DIBUANG; data `images` dikekalkan untuk panel "Semua Prompt Set"). Butang batch menyalin setup + arahan "satu .zip, nama fail .png" + senarai (paste sekali jalan di Gemini). Nama fail salinan: `<Kumpulan>-<no cerita 2 digit>-bg01_nama` dan `...-prop01_nama` (contoh cerita no 2 dalam STUDIO: `Studio-02-bg01_jalan_hujan`; nombor ikut cerita 1-30 dalam set, bukan nombor set). Tiada Copy Hook / Pecah 500.

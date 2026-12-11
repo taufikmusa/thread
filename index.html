@@ -217,11 +217,10 @@ function card(s){
   var b1=el('button','btn pri','📋 Copy Thread');b1.type='button';b1.onclick=function(){salin(full,b1,'📋 Copy Thread')};
   var bc=el('button','btn','🎠 Carousel 7 Slide');bc.type='button';
   bc.onclick=function(){salin(promptCarousel(s,full),bc,'🎠 Carousel 7 Slide','✓ Copied',1500)};
-  var b3=null;if(s.images){b3=el('button','btn','🖼️ Image Prompt');b3.type='button'}
   var b4=null;if(s.link){b4=el('a','btn','🔗 Sumber: '+s.sumber);b4.href=s.link;b4.target='_blank';b4.rel='noopener noreferrer'}
   var b5=el('button','btn',st.dah[s.id]?'✓ Dah post':'Tanda dah post');b5.type='button';
   b5.onclick=function(){if(st.dah[s.id])delete st.dah[s.id];else st.dah[s.id]=1;sv('dahPost',st.dah);render()};
-  r.appendChild(b1);if(b3)r.appendChild(b3);r.appendChild(bc);r.appendChild(b5);c.appendChild(r);
+  r.appendChild(b1);r.appendChild(bc);r.appendChild(b5);c.appendChild(r);
   if(b4){var r2=el('div','row');r2.appendChild(b4);c.appendChild(r2)}
   if(s.visual){c.appendChild(el('div','lbl','Gambaran gambar tular'));c.appendChild(el('div','box',s.visual))}
   if(s.gambar){
@@ -231,65 +230,6 @@ function card(s){
     gr.appendChild(gc);c.appendChild(gr);
   }
 
-  var pan=el('div');c.appendChild(pan);
-  function item(no,nm,star,teks,salinTeks){
-    var w=el('div','imi'),h=el('div','h'),n=el('div','nm');
-    n.appendChild(el('i',null,no));if(star)n.appendChild(el('b',null,'★'));n.appendChild(document.createTextNode(nm));
-    var cb=el('button','btn','📋 Copy');cb.type='button';cb.onclick=function(){salin(salinTeks,cb,'📋 Copy','✓ Copied',1500)};
-    h.appendChild(n);h.appendChild(cb);w.appendChild(h);w.appendChild(el('div','t',teks));return w;
-  }
-  function setup(judul,teks){
-    pan.appendChild(el('div','sec',judul));
-    var w=item('','Paste sekali di awal chat',false,teks,teks);w.classList.add('set');pan.appendChild(w);
-  }
-  function drawImg(){
-    pan.textContent='';
-    if(!st.img[s.id]||!s.images)return;
-    pan.className='imgp';
-    var im=s.images;
-    var pre=grupDari(s.siri)+'-'+String(s.no).padStart(2,'0')+'-';
-    function fn(x,jenis){return x.dup?x.dup:(jenis==='bg'?pre+x.id+'_'+x.name:pre+'prop'+x.id.slice(1)+'_'+x.name)}
-    function pt(x,jenis){return jenis==='bg'?x.prompt+STYLE_LATAR:x.prompt}
-    function baru(arr){return arr.filter(function(x){return !x.dup})}
-    function dupItem(no,x,jenis){
-      var w=el('div','imi dup'),h=el('div','h'),n=el('div','nm');
-      n.appendChild(el('i',null,no));if(x.star)n.appendChild(el('b',null,'★'));n.appendChild(document.createTextNode('♻ Guna semula: '+x.dup));
-      h.appendChild(n);w.appendChild(h);w.appendChild(el('div','t','Sama dengan imej dalam cerita lain set ni. Tak perlu jana lagi.'));return w;
-    }
-    function batches(arr,jenis,tajuk,setupTeks){ // 10 sekali, ikut had batch Gemini; hanya yang baru
-      var b=baru(arr);
-      bahagi(b).forEach(function(ch){
-        (function(ch){
-          var f=function(x){return jenis==='bg'?x.id.slice(2):x.id.slice(1)};
-          var lbl='📋 Copy '+tajuk+' '+f(ch[0])+'–'+f(ch[ch.length-1])+' ('+ch.length+')';
-          var r=el('div','row');var bt=el('button','btn pri',lbl);bt.type='button';
-          var txt=(setupTeks?setupTeks+'\n\n':'')+'Generate all '+ch.length+' images below in this one turn. Name each file exactly as the label before the colon (with the .png extension), and give me all of them in a single .zip download.\n\n'+ch.map(function(x){return fn(x,jenis)+'.png: '+pt(x,jenis)}).join('\n');
-          bt.onclick=function(){salin(txt,bt,lbl,'✓ Copied',1500)};
-          r.appendChild(bt);pan.appendChild(r);
-        })(ch);
-      });
-      if(!b.length)pan.appendChild(el('div','lbl','Semua imej bahagian ni dah ada dalam cerita lain set ni.'));
-    }
-    pan.appendChild(el('div','sec','Latar ('+im.bg.length+', '+baru(im.bg).length+' baru)'));
-    pan.appendChild(el('div','lbl','Gaya kartun 2D dah ada dalam setiap prompt. Butang biru: arahan zip + senarai, terus paste 1 kali'));
-    batches(im.bg,'bg','Latar','');
-    im.bg.forEach(function(x){
-      if(x.dup){pan.appendChild(dupItem('#'+x.id.slice(2),x,'bg'));return}
-      var nm=fn(x,'bg');pan.appendChild(item('#'+x.id.slice(2),nm,false,pt(x,'bg'),nm+': '+pt(x,'bg')));
-    });
-    setup('Setup objek (paste sekali)',SETUP_OBJEK);
-    pan.appendChild(el('div','sec','Objek ('+im.props.length+', '+baru(im.props).length+' baru)'));pan.appendChild(el('div','lbl','Butang biru: setup + arahan zip + senarai, terus paste 1 kali'));
-    batches(im.props,'prop','Objek',SETUP_OBJEK);
-    im.props.forEach(function(x){
-      if(x.dup){pan.appendChild(dupItem('#'+x.id.slice(1),x,'prop'));return}
-      var nm=fn(x,'prop');pan.appendChild(item('#'+x.id.slice(1),nm,x.star,x.prompt,nm+': '+x.prompt));
-    });
-  }
-  function label(){b3.textContent=st.img[s.id]?'✕ Tutup Image Prompt':'🖼️ Image Prompt'}
-  if(b3){
-    b3.onclick=function(){st.img[s.id]=!st.img[s.id];if(!st.img[s.id])pan.className='';label();drawImg()};
-    if(st.img[s.id]){label();drawImg()}
-  }
   return c;
 }
 var BATCH=30; // imej maksimum satu prompt
@@ -302,8 +242,8 @@ function promptCarousel(s,full){ // satu prompt Gemini: carousel 7 slaid 1:1 + z
   var pre=grupDari(s.siri)+'-'+String(s.no).padStart(2,'0')+'-carousel';
   var nama=[1,2,3,4,5,6,7].map(function(i){return pre+'0'+i+'.png'}).join(', ');
   return 'Create an Instagram carousel of exactly 7 images based on the script below.\n\n'
-  +'FORMAT: square 1:1, 1080x1080 each. Same design system across all 7 slides (same background, colours, fonts and layout), flat modern explainer-cartoon style, dark navy background (#07152B) with bright yellow (#FFCE32) accents, bold clean sans-serif headlines, large and easy to read on a phone, generous margins.\n\n'
-  +'CONTENT: all on-slide text in Bahasa Melayu, taken from the script and kept short (maximum 25 words per slide, no new facts). Slide 1 = strong hook. Slides 2 to 6 = the story in order, one key idea per slide. Slide 7 = closing line and the final question. Show a small simple illustration on each slide that matches that slide.\n\n'
+  +'FORMAT: square 1:1, 1080x1080 each. Same design system across all 7 slides (same font, text style, layout and colour grading). The background of every slide is a realistic, natural-looking PHOTOGRAPH of a real everyday place in Malaysia that matches that slide (for example a Malaysian home, kedai, pasar, warung, highway, kampung, bandar, office or mosque, in natural Malaysian light). Photorealistic, candid documentary look, not cartoon, not illustration, not 3D render. No recognisable faces: show only environments and objects, or people seen from behind or far away. A semi-transparent dark overlay or gradient behind the text so it stays easy to read on a phone. Bold clean white sans-serif headlines with a few key words in bright yellow (#FFCE32), generous margins.\n\n'
+  +'CONTENT: all on-slide text in Bahasa Melayu, taken from the script and kept short (maximum 25 words per slide, no new facts). Slide 1 = strong hook. Slides 2 to 6 = the story in order, one key idea per slide. Slide 7 = closing line and the final question. Choose a different Malaysian photo background for each slide that fits what that slide says.\n\n'
   +'WATERMARK: on every slide, a small subtle watermark text \"@taufikpg\" at the bottom centre. Do not add any other logo, brand name or text. Write \"GAP\" as normal capitals (not \"G A P\").\n\n'
   +'OUTPUT: generate all 7 images in this one turn, name the files exactly: '+nama+' and give me all 7 in a single .zip download.\n\n'
   +'SCRIPT:\n'+s.tajuk+'\n\n'+full;
