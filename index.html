@@ -220,7 +220,7 @@ var PALET=[
  'black and white monochrome, soft mist and haze, deep blacks and bright pale sky',
  'deep navy blue with warm cream and peach tones, soft twilight'
 ];
-var ADEGAN=[ // [regex padanan teks skrip, adegan foto Malaysia, satu subjek, ruang kosong]
+var ADEGAN=[ // [regex padanan teks skrip, adegan foto Malaysia]
  [/kahwin|nikah|pelamin|mas kahwin|maskahwin|pengantin/i,'a lone empty wedding dais (pelamin) in a quiet hall with soft window light'],
  [/haji|umrah|zakat|masjid|solat|doa|ibadah|surau/i,'a small mosque with a dome standing alone at the horizon in soft light'],
  [/lori|kenderaan|kereta|jalan|highway|lebuh|memandu|grab|ehailing|motor/i,'a long empty Malaysian highway disappearing into misty hills'],
@@ -233,7 +233,19 @@ var ADEGAN=[ // [regex padanan teks skrip, adegan foto Malaysia, satu subjek, ru
  [/rumah|tanah|sewa|hartanah|bina/i,'a lone half-built house frame with a wide empty sky behind it'],
  [/laut|nelayan|bot|pantai|pulau/i,'a single small fishing boat on calm water near a Malaysian shoreline'],
  [/sawah|padi|ladang|kebun|kampung/i,'a mist-covered paddy field with a lone hut and limestone hills far behind'],
- [/malam|sunyi|risau|tekanan|tidur/i,'a single lit window on a dark apartment block at night']
+ [/malam|sunyi|risau|tekanan|tidur/i,'a single lit window on a dark apartment block at night'],
+ [/doktor|sakit|hospital|ubat|kesihatan|farmasi/i,'a quiet empty hospital corridor window with soft morning light and haze outside'],
+ [/telefon|talian|internet|aplikasi|gajet|skrin/i,'a rooftop satellite dish silhouetted against a deep blue dusk sky with the moon'],
+ [/kapal|kapal terbang|lapangan terbang|penerbangan|pesawat|jet/i,'a single aeroplane trail crossing a calm dusk sky above flat green land'],
+ [/hujan|banjir|ribut|cuaca/i,'a rain-streaked window with soft blurred city lights far behind'],
+ [/pokok|hutan|alam|binatang|sungai/i,'a still river reflecting a misty rainforest ridge at dawn'],
+ [/masa|jam|tunggu|lewat|cepat/i,'an old wall clock on a bare wall in a quiet room, soft side light'],
+ [/pilih|keputusan|jalan hidup|simpang|arah/i,'a fork in a quiet kampung road under a wide misty sky'],
+ [/kunci|selamat|kebal|simpanan|lindung/i,'a single old brass key resting on a plain wooden surface in warm light'],
+ [/makan|dapur|masak|nasi|kopi|teh/i,'a single glass of teh tarik on a plain kopitiam table in soft window light'],
+ [/mata wang|ringgit|duit|wang|inflasi|kos/i,'a single scattered pile of coins on a plain dark surface in warm side light'],
+ [/belajar|ilmu|buku|guru|kursus/i,'a lone closed book on a wooden desk by a window, soft haze outside'],
+ [/lampu|api|cahaya|harapan|mulakan/i,'a single oil lamp glowing on a dark wooden veranda at night']
 ];
 var ADEGAN_UMUM=[
  'a calm Malaysian shoreline at sunset with one small silhouette structure far away',
@@ -241,14 +253,44 @@ var ADEGAN_UMUM=[
  'the Kuala Lumpur skyline shown tiny and distant at dusk over a calm foreground',
  'a quiet kampung road with a single lamp post in morning mist',
  'a lone coconut tree leaning over still water at sunrise',
- 'a closed window with soft curtain and warm light in a Malaysian home'
+ 'a closed window with soft curtain and warm light in a Malaysian home',
+ 'a single traditional Malay wooden house on stilts in a wide empty paddy field at dusk',
+ 'a lone long-tail boat resting on a flat calm sea under a pastel sky',
+ 'a thin line of Malaysian mountains layered in haze at first light',
+ 'a single hornbill silhouette perched on a bare branch against a soft hazy sky',
+ 'an empty wooden jetty stretching into calm water at golden hour',
+ 'a rubber tree plantation path with long light rays through morning mist',
+ 'a lone lighthouse on a rocky Malaysian coast at twilight',
+ 'a single umbrella-shaped rain tree standing alone in an open field at sunset',
+ 'an empty bus stop by a quiet road under a huge dusk sky',
+ 'a tiny surau by a river with still water reflecting a pink sky',
+ 'a long suspension bridge disappearing into river mist at dawn',
+ 'a single hot air balloon high in a calm pastel morning sky above green hills',
+ 'a single bicycle leaning against an old wall in warm late light',
+ 'a quiet tea plantation ridge in the Cameron Highlands covered in low cloud',
+ 'a still lake reflecting a single tall tree at blue hour',
+ 'a long empty beach with a single wooden swing under a sunset sky',
+ 'an old white colonial shophouse corner in Georgetown glowing in the last light',
+ 'a flock of birds crossing a huge orange evening sky above a city rooftop edge',
+ 'a single paper lantern glowing on a dark street after rain',
+ 'a stretch of empty train track vanishing into a misty green valley',
+ 'a lone mangrove tree rising from flat water at sunrise',
+ 'a dark silhouette of Petronas-style twin towers far away behind soft haze',
+ 'a wide open sky above a flat salt-pan plain, one small hut in the distance',
+ 'an empty open-air pasar tent frame in the soft light before dawn',
+ 'a cluster of lanterns hung unlit on a wooden beam in warm evening light',
+ 'a calm waterfall in the jungle with soft mist and no one around',
+ 'a single car headlight beam cutting through a foggy hill road at night',
+ 'a row of tall coconut palms in silhouette against a deep blue twilight',
+ 'an empty concrete rooftop edge with the city fading into evening haze',
+ 'a lone fishing net spread on a sandy shore with a pastel sky above'
 ];
 function promptCarousel(s,full){ // satu prompt Gemini: carousel 7 slaid 1:1 foto sinematik minimalis + zip
   var pre=grupDari(s.siri)+'-'+String(s.no).padStart(2,'0')+'-carousel';
   var nama=[1,2,3,4,5,6,7].map(function(i){return pre+'0'+i+'.png'}).join(', ');
   var seed=(parseInt(s.id,10)||0)%PALET.length,ad=[],teks=s.tajuk+' '+full;
   ADEGAN.forEach(function(a){if(ad.length<7&&a[0].test(teks))ad.push(a[1])});
-  for(var i=0;ad.length<7;i++){var u=ADEGAN_UMUM[(i+seed)%ADEGAN_UMUM.length];if(ad.indexOf(u)<0)ad.push(u)}
+  var h=Math.abs((parseInt(s.id,10)||0)*7+s.no*13),n=ADEGAN_UMUM.length;for(var i=0;ad.length<7;i++){var u=ADEGAN_UMUM[(h+i*5)%n];if(ad.indexOf(u)<0)ad.push(u)}
   var senarai=ad.map(function(x,i){return 'Slide '+(i+1)+': '+x}).join('\n');
   return 'Create an Instagram carousel of exactly 7 images based on the script below.\n\n'
   +'STYLE: cinematic minimalist fine-art photography, moody and calm, realistic photographs (not cartoon, not illustration, not 3D). Each slide has ONE single subject and a lot of negative space: at least 50% of the frame is open sky, haze or a plain surface, which is where the text goes. No people or faces (silhouettes or far away only), no clutter. Same colour treatment across all 7 slides so they read as one series: '+PALET[seed]+', subtle film grain, shallow depth of field where it fits. Set in Malaysia.\n\n'
