@@ -91,6 +91,7 @@ footer{padding:24px 16px 40px;text-align:center;font-size:12px;color:var(--muted
 <footer>Thread Vault · Kisah benar berdasarkan laporan berita rasmi, pautan sumber disertakan pada setiap kisah.</footer>
 
 <script src="data/index.js"></script>
+<script src="data/adegan.js"></script>
 <script>
 (function(){
 'use strict';
@@ -289,13 +290,15 @@ function promptCarousel(s,full){ // satu prompt Gemini: carousel 7 slaid 1:1 fot
   var pre=grupDari(s.siri)+'-'+String(s.no).padStart(2,'0')+'-carousel';
   var nama=[1,2,3,4,5,6,7].map(function(i){return pre+'0'+i+'.png'}).join(', ');
   var seed=(parseInt(s.id,10)||0)%PALET.length,ad=[],teks=s.tajuk+' '+full;
-  ADEGAN.forEach(function(a){if(ad.length<7&&a[0].test(teks))ad.push(a[1])});
+  var khas=(window.ADEGAN_CERITA||{})[s.id];
+  if(khas&&khas.length>=7)ad=khas.slice(0,7);
+  else ADEGAN.forEach(function(a){if(ad.length<7&&a[0].test(teks))ad.push(a[1])});
   var h=Math.abs((parseInt(s.id,10)||0)*7+s.no*13),n=ADEGAN_UMUM.length;for(var i=0;ad.length<7;i++){var u=ADEGAN_UMUM[(h+i*5)%n];if(ad.indexOf(u)<0)ad.push(u)}
   var senarai=ad.map(function(x,i){return 'Slide '+(i+1)+': '+x}).join('\n');
   return 'Create an Instagram carousel of exactly 7 images based on the script below.\n\n'
   +'STYLE: cinematic minimalist fine-art photography, moody and calm, realistic photographs (not cartoon, not illustration, not 3D). Each slide has ONE single subject and a lot of negative space: at least 50% of the frame is open sky, haze or a plain surface, which is where the text goes. No people or faces (silhouettes or far away only), no clutter. Same colour treatment across all 7 slides so they read as one series: '+PALET[seed]+', subtle film grain, shallow depth of field where it fits. Set in Malaysia.\n\n'
   +'FORMAT: square 1:1, 1080x1080 each.\n\n'
-  +'BACKGROUND SCENES (one per slide, use these as the single subject):\n'+senarai+'\n\n'
+  +'BACKGROUND SCENES (one per slide, in story order, each is the single subject of that slide):\n'+senarai+'\n\n'
   +'TEXT: all on-slide text in Bahasa Melayu, taken from the script and kept short (maximum 18 words per slide, no new facts). Slide 1 = strong hook (maximum 8 words) plus a small \"Swipe →\" line below. Slides 2 to 6 = the story in order, one key idea per slide. Slide 7 = closing line and the final question. Text sits directly on the empty sky or surface in the upper area, no box, no overlay. Large thin elegant serif font, warm cream white, centred, same font and position on every slide, easy to read on a phone. Write \"GAP\" as normal capitals (not \"G A P\").\n\n'
   +'WATERMARK: a very small subtle \"@taufikpg\" at the bottom centre of every slide. No other logo, brand name or text.\n\n'
   +'OUTPUT: generate all 7 images in this one turn, name the files exactly: '+nama+' and give me all 7 in a single .zip download.\n\n'
