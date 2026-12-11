@@ -215,11 +215,13 @@ function card(s){
 
   var r=el('div','row');
   var b1=el('button','btn pri','📋 Copy Thread');b1.type='button';b1.onclick=function(){salin(full,b1,'📋 Copy Thread')};
+  var bc=el('button','btn','🎠 Carousel 7 Slide');bc.type='button';
+  bc.onclick=function(){salin(promptCarousel(s,full),bc,'🎠 Carousel 7 Slide','✓ Copied',1500)};
   var b3=null;if(s.images){b3=el('button','btn','🖼️ Image Prompt');b3.type='button'}
   var b4=null;if(s.link){b4=el('a','btn','🔗 Sumber: '+s.sumber);b4.href=s.link;b4.target='_blank';b4.rel='noopener noreferrer'}
   var b5=el('button','btn',st.dah[s.id]?'✓ Dah post':'Tanda dah post');b5.type='button';
   b5.onclick=function(){if(st.dah[s.id])delete st.dah[s.id];else st.dah[s.id]=1;sv('dahPost',st.dah);render()};
-  r.appendChild(b1);if(b3)r.appendChild(b3);r.appendChild(b5);c.appendChild(r);
+  r.appendChild(b1);if(b3)r.appendChild(b3);r.appendChild(bc);r.appendChild(b5);c.appendChild(r);
   if(b4){var r2=el('div','row');r2.appendChild(b4);c.appendChild(r2)}
   if(s.visual){c.appendChild(el('div','lbl','Gambaran gambar tular'));c.appendChild(el('div','box',s.visual))}
   if(s.gambar){
@@ -295,6 +297,16 @@ function bahagi(arr,tetap){ // pecah seimbang; `tetap` = bilangan batch tetap (p
   var nb=tetap?Math.min(tetap,arr.length):Math.ceil(arr.length/BATCH),out=[],i=0;
   for(var k=0;k<nb;k++){var n=Math.floor(arr.length/nb)+(k<arr.length%nb?1:0);out.push(arr.slice(i,i+n));i+=n}
   return out;
+}
+function promptCarousel(s,full){ // satu prompt Gemini: carousel 7 slaid 1:1 + zip
+  var pre=grupDari(s.siri)+'-'+String(s.no).padStart(2,'0')+'-carousel';
+  var nama=[1,2,3,4,5,6,7].map(function(i){return pre+'0'+i+'.png'}).join(', ');
+  return 'Create an Instagram carousel of exactly 7 images based on the script below.\n\n'
+  +'FORMAT: square 1:1, 1080x1080 each. Same design system across all 7 slides (same background, colours, fonts and layout), flat modern explainer-cartoon style, dark navy background (#07152B) with bright yellow (#FFCE32) accents, bold clean sans-serif headlines, large and easy to read on a phone, generous margins.\n\n'
+  +'CONTENT: all on-slide text in Bahasa Melayu, taken from the script and kept short (maximum 25 words per slide, no new facts). Slide 1 = strong hook. Slides 2 to 6 = the story in order, one key idea per slide. Slide 7 = closing line and the final question. Show a small simple illustration on each slide that matches that slide.\n\n'
+  +'WATERMARK: on every slide, a small subtle watermark text \"@taufikpg\" at the bottom centre. Do not add any other logo, brand name or text. Write \"GAP\" as normal capitals (not \"G A P\").\n\n'
+  +'OUTPUT: generate all 7 images in this one turn, name the files exactly: '+nama+' and give me all 7 in a single .zip download.\n\n'
+  +'SCRIPT:\n'+s.tajuk+'\n\n'+full;
 }
 function renderSetAll(tabS){
   var box=$('setall');box.textContent='';box.className='';
