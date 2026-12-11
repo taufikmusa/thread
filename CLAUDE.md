@@ -11,7 +11,7 @@ Laman statik (GitHub Pages, tiada build). `index.html` + `data/<siri>.js` (dimua
 
 ## Butang Carousel
 
-"🎠 Carousel 7 Slide" pada setiap kad: salin satu prompt Gemini (7 imej 1:1, latar foto realistik Malaysia BUKAN kartun, overlay gelap + teks putih/kuning, watermark kecil "@taufikpg" tengah bawah, teks slaid dari skrip, zip, nama fail `<Kumpulan>-<no>-carousel01.png`..07). Dibina oleh `promptCarousel()` dalam index.html; tiada data tambahan.
+"🎠 Carousel 7 Slide" pada setiap kad: salin satu prompt Gemini (7 imej 1:1, gaya foto sinematik minimalis Malaysia (satu subjek, ruang kosong, teks serif krim terus atas langit, tiada overlay, palet seragam; slide 1 hook + "Swipe →"), bank adegan `ADEGAN` ikut kata kunci skrip, watermark kecil "@taufikpg" tengah bawah, teks slaid dari skrip, zip, nama fail `<Kumpulan>-<no>-carousel01.png`..07). Dibina oleh `promptCarousel()` dalam index.html; tiada data tambahan.
 
 ## Butang kad skrip
 

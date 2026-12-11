@@ -215,13 +215,47 @@ function card(s){
 
   return c;
 }
-function promptCarousel(s,full){ // satu prompt Gemini: carousel 7 slaid 1:1 + zip
+var PALET=[
+ 'dusk palette: warm orange fading to deep teal-blue, golden-hour glow',
+ 'black and white monochrome, soft mist and haze, deep blacks and bright pale sky',
+ 'deep navy blue with warm cream and peach tones, soft twilight'
+];
+var ADEGAN=[ // [regex padanan teks skrip, adegan foto Malaysia, satu subjek, ruang kosong]
+ [/kahwin|nikah|pelamin|mas kahwin|maskahwin|pengantin/i,'a lone empty wedding dais (pelamin) in a quiet hall with soft window light'],
+ [/haji|umrah|zakat|masjid|solat|doa|ibadah|surau/i,'a small mosque with a dome standing alone at the horizon in soft light'],
+ [/lori|kenderaan|kereta|jalan|highway|lebuh|memandu|grab|ehailing|motor/i,'a long empty Malaysian highway disappearing into misty hills'],
+ [/kilang|tukang|kerja|gaji|pejabat|jawatan|kerjaya|bos/i,'a lone tall crane and factory silhouette against the evening sky'],
+ [/kedai|jual|pasar|niaga|perniagaan|gerai|warung/i,'a closed old shophouse shutter in a quiet Malaysian town street at dusk'],
+ [/hutang|pinjam|bank|kad kredit|bayar|bil/i,'a single closed wooden door of a kampung house, heavy shadow and soft light'],
+ [/emas|dinar|jongkong|simpan|harga|nilai/i,'warm golden light spilling across a plain wooden table, nothing else on it'],
+ [/pencen|persaraan|tua|datuk|nenek|hari tua/i,'an empty rocking chair on a wooden kampung veranda in soft evening light'],
+ [/anak|keluarga|ibu|ayah|sekolah|universiti/i,'a school bag hanging on a quiet fence in early morning light'],
+ [/rumah|tanah|sewa|hartanah|bina/i,'a lone half-built house frame with a wide empty sky behind it'],
+ [/laut|nelayan|bot|pantai|pulau/i,'a single small fishing boat on calm water near a Malaysian shoreline'],
+ [/sawah|padi|ladang|kebun|kampung/i,'a mist-covered paddy field with a lone hut and limestone hills far behind'],
+ [/malam|sunyi|risau|tekanan|tidur/i,'a single lit window on a dark apartment block at night']
+];
+var ADEGAN_UMUM=[
+ 'a calm Malaysian shoreline at sunset with one small silhouette structure far away',
+ 'a misty limestone hill (like in Perak or Langkawi) with a flock of birds in flight',
+ 'the Kuala Lumpur skyline shown tiny and distant at dusk over a calm foreground',
+ 'a quiet kampung road with a single lamp post in morning mist',
+ 'a lone coconut tree leaning over still water at sunrise',
+ 'a closed window with soft curtain and warm light in a Malaysian home'
+];
+function promptCarousel(s,full){ // satu prompt Gemini: carousel 7 slaid 1:1 foto sinematik minimalis + zip
   var pre=grupDari(s.siri)+'-'+String(s.no).padStart(2,'0')+'-carousel';
   var nama=[1,2,3,4,5,6,7].map(function(i){return pre+'0'+i+'.png'}).join(', ');
+  var seed=(parseInt(s.id,10)||0)%PALET.length,ad=[],teks=s.tajuk+' '+full;
+  ADEGAN.forEach(function(a){if(ad.length<7&&a[0].test(teks))ad.push(a[1])});
+  for(var i=0;ad.length<7;i++){var u=ADEGAN_UMUM[(i+seed)%ADEGAN_UMUM.length];if(ad.indexOf(u)<0)ad.push(u)}
+  var senarai=ad.map(function(x,i){return 'Slide '+(i+1)+': '+x}).join('\n');
   return 'Create an Instagram carousel of exactly 7 images based on the script below.\n\n'
-  +'FORMAT: square 1:1, 1080x1080 each. Same design system across all 7 slides (same font, text style, layout and colour grading). The background of every slide is a realistic, natural-looking PHOTOGRAPH of a real everyday place in Malaysia that matches that slide (for example a Malaysian home, kedai, pasar, warung, highway, kampung, bandar, office or mosque, in natural Malaysian light). Photorealistic, candid documentary look, not cartoon, not illustration, not 3D render. No recognisable faces: show only environments and objects, or people seen from behind or far away. A semi-transparent dark overlay or gradient behind the text so it stays easy to read on a phone. Bold clean white sans-serif headlines with a few key words in bright yellow (#FFCE32), generous margins.\n\n'
-  +'CONTENT: all on-slide text in Bahasa Melayu, taken from the script and kept short (maximum 25 words per slide, no new facts). Slide 1 = strong hook. Slides 2 to 6 = the story in order, one key idea per slide. Slide 7 = closing line and the final question. Choose a different Malaysian photo background for each slide that fits what that slide says.\n\n'
-  +'WATERMARK: on every slide, a small subtle watermark text \"@taufikpg\" at the bottom centre. Do not add any other logo, brand name or text. Write \"GAP\" as normal capitals (not \"G A P\").\n\n'
+  +'STYLE: cinematic minimalist fine-art photography, moody and calm, realistic photographs (not cartoon, not illustration, not 3D). Each slide has ONE single subject and a lot of negative space: at least 50% of the frame is open sky, haze or a plain surface, which is where the text goes. No people or faces (silhouettes or far away only), no clutter. Same colour treatment across all 7 slides so they read as one series: '+PALET[seed]+', subtle film grain, shallow depth of field where it fits. Set in Malaysia.\n\n'
+  +'FORMAT: square 1:1, 1080x1080 each.\n\n'
+  +'BACKGROUND SCENES (one per slide, use these as the single subject):\n'+senarai+'\n\n'
+  +'TEXT: all on-slide text in Bahasa Melayu, taken from the script and kept short (maximum 18 words per slide, no new facts). Slide 1 = strong hook (maximum 8 words) plus a small \"Swipe →\" line below. Slides 2 to 6 = the story in order, one key idea per slide. Slide 7 = closing line and the final question. Text sits directly on the empty sky or surface in the upper area, no box, no overlay. Large thin elegant serif font, warm cream white, centred, same font and position on every slide, easy to read on a phone. Write \"GAP\" as normal capitals (not \"G A P\").\n\n'
+  +'WATERMARK: a very small subtle \"@taufikpg\" at the bottom centre of every slide. No other logo, brand name or text.\n\n'
   +'OUTPUT: generate all 7 images in this one turn, name the files exactly: '+nama+' and give me all 7 in a single .zip download.\n\n'
   +'SCRIPT:\n'+s.tajuk+'\n\n'+full;
 }
