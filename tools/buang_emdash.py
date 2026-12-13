@@ -41,7 +41,7 @@ def main():
     akar = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'data')
     jumlah = fail_ubah = 0
     for fp in sorted(glob.glob(os.path.join(akar, '*.js'))):
-        if fp.endswith('index.js'):
+        if fp.endswith(('index.js', 'adegan.js')):
             continue
         t = open(fp, encoding='utf8').read()
         its = json.loads('[' + t[t.index('push(') + 5:t.rindex(');')] + ']')
