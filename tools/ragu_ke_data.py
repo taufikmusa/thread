@@ -13,9 +13,9 @@ spec = importlib.util.spec_from_file_location('dk', os.path.join(here, 'docx_ke_
 dk = importlib.util.module_from_spec(spec); spec.loader.exec_module(dk)
 
 TEMA = [
-    ('Akaun G A P & Cara Beli', r'G A P|ejen|keluarkan|bajet|komisyen|bulat-bulat'),
-    ('Harga & Pasaran Emas', r'harga|graf|beli rendah|puncak|saham|logam|1971|mahal|murah'),
-    ('Gaji, Menabung & Hutang', r'gaji|menabung|hutang|bocor|seribu|kira-kira|rakyat'),
+    ('Akaun G A P & Cara Beli', r'G A P|ejen|keluarkan|bajet|komisyen|bulat-bulat|auto-debit|ar-rahnu|pajak|daftar|gold bar|digital|waris|sepuluh kali'),
+    ('Harga & Pasaran Emas', r'harga|graf|beli rendah|puncak|saham|logam|1971|mahal|murah|panik|turun'),
+    ('Gaji, Menabung & Hutang', r'gaji|menabung|hutang|bocor|seribu|kira-kira|rakyat|pinjaman|upgrade|gaya hidup|motosikal|korek|zakat|tabung'),
 ]
 
 
