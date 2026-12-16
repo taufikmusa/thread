@@ -13,8 +13,8 @@ spec = importlib.util.spec_from_file_location('dk', os.path.join(here, 'docx_ke_
 dk = importlib.util.module_from_spec(spec); spec.loader.exec_module(dk)
 
 TEMA = [
-    ('Krisis Wang & Inflasi', r'nixon|weimar|zimbabwe|ringgit|gordon brown|bolivia|bank ireland|sweden|aluminium|bitcoin|korea'),
-    ('Sejarah Emas & Empayar', r'mansa|croesus|archimedes|dinar|nobel|welcome stranger|saddle|hoard|atahualpa|pisang'),
+    ('Krisis Wang & Inflasi', r'nixon|weimar|zimbabwe|ringgit|gordon brown|bolivia|bank ireland|sweden|aluminium|bitcoin|korea|argentina|cyprus|lubnan|silicon valley|pengo|demonetisasi|venezuela|kuwait|merampas|gadai'),
+    ('Sejarah Emas & Empayar', r'mansa|croesus|archimedes|dinar|nobel|welcome stranger|saddle|hoard|atahualpa|pisang|california|klondike|tutankhamun|atocha|guatavita|el dorado|garam|batu wang|pulau run|panik kewangan|kapal emas'),
 ]
 
 
