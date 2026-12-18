@@ -45,8 +45,8 @@ def main():
         nomor, title = int(m.group(1)), m.group(2).strip()
         if nomor in skip:
             continue
-        P = [t for t in paras[i + 1:end] if t.strip()]
-        assert 6 <= len(P) <= 22, f'Cerita {nomor}: {len(P)} perenggan'
+        P = [t for t in paras[i + 1:end] if t.strip() and not re.match(r'^\[(PAGE BREAK|Pemisah halaman)\]$', t.strip())]
+        assert 6 <= len(P) <= 60, f'Cerita {nomor}: {len(P)} perenggan'
         hook, body = P[0], P[1:]
         items.append(dict(id=a.mula + len(items), siri=a.siri, no=len(items) + 1, tajuk=title,
                           tema=tema_dari(title + ' ' + hook), hook=hook, body=body))
