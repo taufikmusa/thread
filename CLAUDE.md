@@ -15,4 +15,4 @@ Laman statik (GitHub Pages, tiada build). `index.html` + `data/<siri>.js` (dimua
 
 ## Butang kad skrip
 
-Copy Thread, Carousel 7 Slide, Tanda dah post. Image Prompt per kad dan panel "Semua Prompt Set" sudah DIBUANG; data `images` dalam `data/*.js` tinggal tidak digunakan, tak perlu dijana untuk skrip baru. Tiada Copy Hook / Pecah 500.
+Copy Thread, 💬 Caption Pendek, Carousel 7 Slide, Tanda dah post. `captionPendek(s)` dalam index.html menjana caption pendek automatik (tajuk berbentuk soalan, atau ayat pertama hook 30-140 aksara, kalau tak tajuk/hook dipotong) + hashtag tetap `#taufikpg #emas #publicgold`; tiada data tambahan. Image Prompt per kad dan panel "Semua Prompt Set" sudah DIBUANG; data `images` dalam `data/*.js` tinggal tidak digunakan, tak perlu dijana untuk skrip baru. Tiada Copy Hook / Pecah 500.
