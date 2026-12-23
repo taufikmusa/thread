@@ -5,6 +5,7 @@ Laman statik (GitHub Pages, tiada build). `index.html` + `data/<siri>.js` (dimua
 ## Peraturan wajib
 
 - Tiada em dash (U+2014) dalam kandungan; "999.9" jadi "999" dalam teks skrip. Jalankan `python3 -I tools/buang_emdash.py` selepas jana set baru.
+- Tiada tandatangan 'Taufik Musa' / 'Taufik | Dealer Public Gold' di hujung skrip (skrip akan dijadikan audio). Jalankan `python3 -I tools/buang_tandatangan.py --tulis` selepas jana set baru (selepas `buang_emdash.py`). Baris 'Moga perkongsian ... bermanfaat.', URL pg2u.my dan '#HappyLoop' TIDAK dibuang kecuali diminta.
 - Jangan ubah perkataan docx selain peraturan di atas. Id cerita mesti stabil (disimpan di localStorage `dahPost`).
 - Koleksi bukan-Sirah: buang cerita perang/Israel/Yahudi dan duplikat. Sirah dikecualikan.
 - Push ke branch kerja DAN `main`. Laporkan perenggan >500 aksara, cerita yang dilangkau, dan tema yang saya tetapkan.
