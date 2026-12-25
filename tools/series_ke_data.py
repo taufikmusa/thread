@@ -2,7 +2,7 @@
 """Dua docx (skrip siri bersambung + prompt imej) -> data/<siri>.js untuk tab Series (tiada dependency).
 
 Guna:  python3 -I tools/series_ke_data.py "Skrip.docx" "Prompt.docx" --siri Series-01 --mula 22001 --fail data/Series-01.js
-Skrip: `Babak N: ...` (jadi tema), `Episod NN: Tajuk`, perenggan `Anggaran: .. | Ilmu: ..\\nVisual/Audio: ..`, `Skrip:\\n<hook>`, perenggan.
+Skrip: `Babak N: ...` (jadi tema), `Episod NN: Tajuk`, perenggan `Anggaran: .. | Ilmu: ..\\nVisual/Audio: ..`, `Skrip:\\n<hook>` (label pilihan), perenggan.
 Berhenti di `Nota Pengeluaran`. Prompt disimpan utuh dalam `prompt` (butang Image); nota visual/audio dalam `nota`.
 """
 import argparse, importlib.util, json, os, re, sys
@@ -25,7 +25,7 @@ def episod(path):
         m = re.match(r'^Episod (\d+): (.+)$', t)
         if m:                                       # isi kandungan ditindih oleh tajuk sebenar (muncul kemudian)
             kini = []; out[int(m.group(1))] = (m.group(2), babak, kini)
-        elif t and kini is not None:
+        elif t.strip('─') and kini is not None:
             kini.append(t)
     assert sorted(out) == list(range(1, len(out) + 1)), sorted(out)
     return out
@@ -42,9 +42,9 @@ def main():
     for n in sorted(S):
         tajuk, babak, isi = S[n]; tp, _, pr = R[n]
         assert lurus(tajuk) == lurus(tp), f'{n}: {tajuk!r} != {tp!r}'
-        m = re.match(r'^Anggaran: (.+?) \| ((?:Ilmu|Nada): .+)\nVisual/Audio: (.+)$', isi[0])
-        assert m and isi[1].startswith('Skrip:\n') and babak, f'{n}: {isi[:2]}'
-        P = [isi[1][7:].strip()] + [x for x in isi[2:] if not re.fullmatch(r'Sambung di Episod .+', x)]   # disebut dalam video, bukan skrip
+        m = re.match(r'^Anggaran: (.+?)\s*\|\s*((?:Ilmu|Nada): .+)\nVisual/Audio: (.+)$', isi[0])
+        assert m and babak, f'{n}: {isi[:2]}'
+        P = [re.sub(r'^Skrip:\s*', '', isi[1])] + [x for x in isi[2:] if not re.fullmatch(r'Sambung di Episod .+', x)]   # disebut dalam video, bukan skrip
         nama = [x.group(1) for x in (re.match(r'^([a-z]+\d\d-\d\d-[a-z0-9-]+): \S', y) for y in pr) if x]
         assert len(pr) == 21 and [re.match(r'[a-z]+(\d\d-\d\d)', x).group(1) for x in nama] == [f'{n:02d}-{k:02d}' for k in range(1, 19)], f'{n}: prompt {len(pr)} {nama}'
         assert pr[0].startswith('Generate 18') and pr[1].startswith('STYLE') and pr[2].startswith('RULES'), n
