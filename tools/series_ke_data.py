@@ -44,7 +44,7 @@ def main():
         assert lurus(tajuk) == lurus(tp), f'{n}: {tajuk!r} != {tp!r}'
         m = re.match(r'^Anggaran: (.+?) \| (Ilmu: .+)\nVisual/Audio: (.+)$', isi[0])
         assert m and isi[1].startswith('Skrip:\n') and babak, f'{n}: {isi[:2]}'
-        P = [isi[1][7:].strip()] + isi[2:]
+        P = [isi[1][7:].strip()] + [x for x in isi[2:] if not re.fullmatch(r'Sambung di Episod .+', x)]   # disebut dalam video, bukan skrip
         nama = [x.group(1) for x in (re.match(r'^(ep\d\d-\d\d-[a-z0-9-]+): \S', y) for y in pr) if x]
         assert len(pr) == 21 and [x[:7] for x in nama] == [f'ep{n:02d}-{k:02d}' for k in range(1, 19)], f'{n}: prompt {len(pr)} {nama}'
         assert pr[0].startswith('Generate 18') and pr[1].startswith('STYLE') and pr[2].startswith('RULES'), n
