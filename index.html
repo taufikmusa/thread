@@ -98,7 +98,7 @@ footer{padding:24px 16px 40px;text-align:center;font-size:12px;color:var(--muted
 var SI=window.SIRI||{utama:[],arsip:[]}, TABS=SI.utama, S=window.STORIES=window.STORIES||[], PAGE=30, LOADED={};
 function ld(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
 function sv(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
-var NAMA_GRUP={Kenapa:'Kenapa',Mentor:'Mentor',Studio:'STUDIO',GAP:'GAP',KenapaGAP:'KENAPA+GAP',KisahBenar:'Kisah Benar',Sirah:'Sirah',Emas:'Emas',Variasi:'Variasi',Kucing:'Kucing',Random:'RANDOM',Vigh:'Vigh',Monolog:'Monolog',Retention:'Retention',REN:'REN',Ragu:'Ragu',Watak3:'3 Watak',Unik:'Unik',TahuTak:'Tahu Tak'},LABEL_ITEM={Kenapa:'Cerita',Mentor:'Cerita',Studio:'Skrip',GAP:'Cerita',KenapaGAP:'Cerita',KisahBenar:'Kisah',Sirah:'Cerita',Emas:'Set',Variasi:'Cerita',Kucing:'Cerita',Random:'Skrip',Vigh:'Cerita',Monolog:'Cerita',Retention:'Cerita',REN:'Cerita',Ragu:'Cerita',Watak3:'Cerita',Unik:'Cerita',TahuTak:'Cerita'};
+var NAMA_GRUP={Kenapa:'Kenapa',Mentor:'Mentor',Studio:'STUDIO',GAP:'GAP',KenapaGAP:'KENAPA+GAP',KisahBenar:'Kisah Benar',Sirah:'Sirah',Emas:'Emas',Variasi:'Variasi',Kucing:'Kucing',Random:'RANDOM',Vigh:'Vigh',Monolog:'Monolog',Retention:'Retention',REN:'REN',Ragu:'Ragu',Watak3:'3 Watak',Unik:'Unik',TahuTak:'Tahu Tak',Animation:'Animation'},LABEL_ITEM={Kenapa:'Cerita',Mentor:'Cerita',Studio:'Skrip',GAP:'Cerita',KenapaGAP:'Cerita',KisahBenar:'Kisah',Sirah:'Cerita',Emas:'Set',Variasi:'Cerita',Kucing:'Cerita',Random:'Skrip',Vigh:'Cerita',Monolog:'Cerita',Retention:'Cerita',REN:'Cerita',Ragu:'Cerita',Watak3:'Cerita',Unik:'Cerita',TahuTak:'Cerita',Animation:'Skrip'};
 function grupDari(n){return n.split('-')[0]}
 var GRUP=[];TABS.forEach(function(n){var g=grupDari(n);if(GRUP.indexOf(g)<0)GRUP.push(g)});
 var st={grup:ld('grup',GRUP[0]),tab:ld('tab',TABS[0]||'Archive'),q:'',tema:'Semua',status:'all',n:PAGE,dah:ld('dahPost',{}),open:{},img:{},setOpen:{}};
@@ -212,8 +212,9 @@ function card(s){
 
   var r=el('div','row');
   var b1=el('button','btn pri','📋 Copy Thread');b1.type='button';b1.onclick=function(){salin(full,b1,'📋 Copy Thread')};
-  var bc=el('button','btn','🎠 Carousel 7 Slide');bc.type='button';
-  bc.onclick=function(){salin(promptCarousel(s,full),bc,'🎠 Carousel 7 Slide','✓ Copied',1500)};
+  var lbc=s.prompt?'🖼️ Image':'🎠 Carousel 7 Slide'; // cerita dengan prompt imej sendiri (tab Animation)
+  var bc=el('button','btn',lbc);bc.type='button';
+  bc.onclick=function(){salin(s.prompt||promptCarousel(s,full),bc,lbc,'✓ Copied',1500)};
   var bk=el('button','btn','💬 Caption Pendek');bk.type='button';
   bk.onclick=function(){salin(captionPendek(s),bk,'💬 Caption Pendek','✓ Copied',1500)};
   var b4=null;if(s.link){b4=el('a','btn','🔗 Sumber: '+s.sumber);b4.href=s.link;b4.target='_blank';b4.rel='noopener noreferrer'}

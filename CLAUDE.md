@@ -17,3 +17,7 @@ Laman statik (GitHub Pages, tiada build). `index.html` + `data/<siri>.js` (dimua
 ## Butang kad skrip
 
 Copy Thread, 💬 Caption Pendek, Carousel 7 Slide, Tanda dah post. `captionPendek(s)` dalam index.html menjana caption pendek automatik (tajuk berbentuk soalan, atau ayat pertama hook 30-140 aksara, kalau tak tajuk/hook dipotong) + hashtag tetap `#taufikpg #emas #publicgold`; tiada data tambahan. Image Prompt per kad dan panel "Semua Prompt Set" sudah DIBUANG; data `images` dalam `data/*.js` tinggal tidak digunakan, tak perlu dijana untuk skrip baru. Tiada Copy Hook / Pecah 500.
+
+## Tab Animation
+
+Cerita dalam `Animation-NN` ada medan `prompt` (prompt 18 imej 9:16 daripada docx, disimpan utuh). Kad yang ada `prompt` memaparkan butang "🖼️ Image" (salin `s.prompt`) menggantikan "🎠 Carousel 7 Slide". Set baru: `python3 -I tools/animation_ke_data.py <skrip.docx> <prompt.docx> --siri Animation-NN --mula <id> --fail data/Animation-NN.js` (id Set 01 = 21001.., Set 02 = 21101..). Nombor cerita ikut docx (Set 02 = 31-60) supaya sama dengan nama fail imej.
