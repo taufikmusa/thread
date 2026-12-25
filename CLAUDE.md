@@ -21,3 +21,7 @@ Copy Thread, 💬 Caption Pendek, Carousel 7 Slide, Tanda dah post. `captionPend
 ## Tab Animation
 
 Cerita dalam `Animation-NN` ada medan `prompt` (prompt 18 imej 9:16 daripada docx, disimpan utuh). Kad yang ada `prompt` memaparkan butang "🖼️ Image" (salin `s.prompt`) menggantikan "🎠 Carousel 7 Slide". Set baru: `python3 -I tools/animation_ke_data.py <skrip.docx> <prompt.docx> --siri Animation-NN --mula <id> --fail data/Animation-NN.js` (id Set 01 = 21001.., Set 02 = 21101..). Nombor cerita ikut docx (Set 02 = 31-60) supaya sama dengan nama fail imej.
+
+## Tab Series
+
+Siri drama bersambung, satu `Series-NN` = satu siri (Series-01 = Peti Besi Ayah, 20 episod, id 22001..; Series-02 = 22101..). Butang "🖼️ Image" sama seperti Animation; `nota` (Visual/Audio) dipaparkan di bawah kad, tak ikut Copy Thread; tema = tajuk Babak. Caption Pendek = '<label siri> | Episod N: Tajuk' + hashtag; Cadangan hari ni = episod terawal yang belum ditanda post. Set baru: `python3 -I tools/series_ke_data.py <skrip.docx> <prompt.docx> --siri Series-NN --mula <id> --fail data/Series-NN.js`, dan tambah nama siri dalam `label` di `data/index.js`.

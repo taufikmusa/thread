@@ -22,7 +22,7 @@ def bersih(ps):
             if out:
                 out[-1] = re.sub(r':\s*$', '.', out[-1])
             n += 1; continue
-        if p.strip() in SAMA:
+        if p.strip() in SAMA or re.fullmatch(r'Taufik \| Public Gold Dealer \| PG\d+', p.strip()):
             n += 1; continue
         q = SIG.sub('', p)
         if q != p:

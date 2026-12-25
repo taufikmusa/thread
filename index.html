@@ -98,7 +98,7 @@ footer{padding:24px 16px 40px;text-align:center;font-size:12px;color:var(--muted
 var SI=window.SIRI||{utama:[],arsip:[]}, TABS=SI.utama, S=window.STORIES=window.STORIES||[], PAGE=30, LOADED={};
 function ld(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
 function sv(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
-var NAMA_GRUP={Kenapa:'Kenapa',Mentor:'Mentor',Studio:'STUDIO',GAP:'GAP',KenapaGAP:'KENAPA+GAP',KisahBenar:'Kisah Benar',Sirah:'Sirah',Emas:'Emas',Variasi:'Variasi',Kucing:'Kucing',Random:'RANDOM',Vigh:'Vigh',Monolog:'Monolog',Retention:'Retention',REN:'REN',Ragu:'Ragu',Watak3:'3 Watak',Unik:'Unik',TahuTak:'Tahu Tak',Animation:'Animation'},LABEL_ITEM={Kenapa:'Cerita',Mentor:'Cerita',Studio:'Skrip',GAP:'Cerita',KenapaGAP:'Cerita',KisahBenar:'Kisah',Sirah:'Cerita',Emas:'Set',Variasi:'Cerita',Kucing:'Cerita',Random:'Skrip',Vigh:'Cerita',Monolog:'Cerita',Retention:'Cerita',REN:'Cerita',Ragu:'Cerita',Watak3:'Cerita',Unik:'Cerita',TahuTak:'Cerita',Animation:'Skrip'};
+var NAMA_GRUP={Kenapa:'Kenapa',Mentor:'Mentor',Studio:'STUDIO',GAP:'GAP',KenapaGAP:'KENAPA+GAP',KisahBenar:'Kisah Benar',Sirah:'Sirah',Emas:'Emas',Variasi:'Variasi',Kucing:'Kucing',Random:'RANDOM',Vigh:'Vigh',Monolog:'Monolog',Retention:'Retention',REN:'REN',Ragu:'Ragu',Watak3:'3 Watak',Unik:'Unik',TahuTak:'Tahu Tak',Animation:'Animation',Series:'Series'},LABEL_ITEM={Kenapa:'Cerita',Mentor:'Cerita',Studio:'Skrip',GAP:'Cerita',KenapaGAP:'Cerita',KisahBenar:'Kisah',Sirah:'Cerita',Emas:'Set',Variasi:'Cerita',Kucing:'Cerita',Random:'Skrip',Vigh:'Cerita',Monolog:'Cerita',Retention:'Cerita',REN:'Cerita',Ragu:'Cerita',Watak3:'Cerita',Unik:'Cerita',TahuTak:'Cerita',Animation:'Skrip',Series:'Episod'};
 function grupDari(n){return n.split('-')[0]}
 var GRUP=[];TABS.forEach(function(n){var g=grupDari(n);if(GRUP.indexOf(g)<0)GRUP.push(g)});
 var st={grup:ld('grup',GRUP[0]),tab:ld('tab',TABS[0]||'Archive'),q:'',tema:'Semua',status:'all',n:PAGE,dah:ld('dahPost',{}),open:{},img:{},setOpen:{}};
@@ -115,7 +115,8 @@ function captionPendek(s){
   function kes(t){var h=t.replace(/[^A-Za-z]/g,'');if(h.length>8&&h===h.toUpperCase()){var nm={};((s.tajuk||'').match(/[A-Z][a-z]+/g)||[]).forEach(function(w){nm[w.toLowerCase()]=w});t=t.toLowerCase().replace(/[a-z]+/g,function(w){return nm[w]||w});t=t.charAt(0).toUpperCase()+t.slice(1)}return t}
   function potong(t,n){if(t.length<=n)return t;var x=t.slice(0,n),i=Math.max(x.lastIndexOf(', '),x.lastIndexOf(' '));return x.slice(0,i>40?i:n).replace(/[,;:\s]+$/,'')+'...'}
   var tj=(s.tajuk||'').trim(),h=kes(ayat1(s.hook||'')),tg=/^Tiga Kumpulan|\)\s*$/.test(tj),c;
-  if(/\?$/.test(tj)&&tj.length<=120&&!tg)c=tj;
+  if(grupDari(s.siri)==='Series')c=((SI.label||{})[s.siri]||'Siri')+' | Episod '+s.no+': '+tj;
+  else if(/\?$/.test(tj)&&tj.length<=120&&!tg)c=tj;
   else if(h.length>=30&&h.length<=140)c=h;
   else if(!tg&&tj.length>=20&&tj.length<=120)c=tj;
   else c=potong(h||tj,125);
@@ -183,7 +184,7 @@ function renderHari(list){
   var pool=S.filter(inTab).filter(function(s){return !st.dah[s.id]});
   if(!pool.length)return;
   var d=new Date(),k=d.getFullYear()*372+d.getMonth()*31+d.getDate();
-  var s=pool[k%pool.length];
+  var s=grupDari(pool[0].siri)==='Series'?pool[0]:pool[k%pool.length]; // siri bersambung: ikut turutan episod
   var box=el('div','hari'),l=el('div');
   var sm=el('small',null,'Cadangan hari ni');l.appendChild(sm);l.appendChild(el('b',null,(LABEL_ITEM[grupDari(s.siri)]||'Set')+' '+String(s.no).padStart(2,'0')+' · '+(s.nama||s.tajuk)));
   var b=el('button','btn pri','Buka');b.type='button';
@@ -212,7 +213,7 @@ function card(s){
 
   var r=el('div','row');
   var b1=el('button','btn pri','📋 Copy Thread');b1.type='button';b1.onclick=function(){salin(full,b1,'📋 Copy Thread')};
-  var lbc=s.prompt?'🖼️ Image':'🎠 Carousel 7 Slide'; // cerita dengan prompt imej sendiri (tab Animation)
+  var lbc=s.prompt?'🖼️ Image':'🎠 Carousel 7 Slide'; // cerita dengan prompt imej sendiri (tab Animation, Series)
   var bc=el('button','btn',lbc);bc.type='button';
   bc.onclick=function(){salin(s.prompt||promptCarousel(s,full),bc,lbc,'✓ Copied',1500)};
   var bk=el('button','btn','💬 Caption Pendek');bk.type='button';
@@ -222,6 +223,7 @@ function card(s){
   b5.onclick=function(){if(st.dah[s.id])delete st.dah[s.id];else st.dah[s.id]=1;sv('dahPost',st.dah);render()};
   r.appendChild(b1);r.appendChild(bk);r.appendChild(bc);r.appendChild(b5);c.appendChild(r);
   if(b4){var r2=el('div','row');r2.appendChild(b4);c.appendChild(r2)}
+  if(s.nota){c.appendChild(el('div','lbl','Visual / Audio'));c.appendChild(el('div','box',s.nota))}
   if(s.visual){c.appendChild(el('div','lbl','Gambaran gambar tular'));c.appendChild(el('div','box',s.visual))}
   if(s.gambar){
     c.appendChild(el('div','lbl','Kata kunci cari gambar'));
