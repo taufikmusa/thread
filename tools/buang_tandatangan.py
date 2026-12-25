@@ -1,20 +1,26 @@
 #!/usr/bin/env python3
-"""Buang tandatangan 'Taufik Musa' / 'Taufik | Dealer Public Gold' di hujung skrip (untuk versi audio) dalam data/*.js.
+"""Buang tandatangan 'Taufik Musa' / 'Taufik | Dealer Public Gold', link pg2u.my dan #HappyLoop daripada skrip (untuk versi audio) dalam data/*.js.
 
 Guna:  python3 -I tools/buang_tandatangan.py [--tulis]     (tanpa --tulis = kering, hanya laporan)
 Peraturan: perenggan 'Taufik Musa' / 'Taufik | Dealer Public Gold' dibuang; baris '\\nTaufik Musa(\\nDealer Public Gold)' di hujung
-perenggan dibuang, ayat sebelumnya ('Moga perkongsian ... bermanfaat.') dikekalkan.
+perenggan dibuang, ayat sebelumnya ('Moga perkongsian ... bermanfaat.') dikekalkan. Perenggan yang hanya link pg2u.my atau
+'#HappyLoop' dibuang; ':' di hujung ayat sebelum link jadi '.' supaya tak tergantung.
 """
 import glob, json, os, re, sys
 
 TULIS = '--tulis' in sys.argv
 SIG = re.compile(r'(\n|^)Taufik Musa(\nDealer Public Gold)?\s*$')
-SAMA = {'Taufik Musa', 'Taufik | Dealer Public Gold'}
+SAMA = {'Taufik Musa', 'Taufik | Dealer Public Gold', '#HappyLoop'}
+LINK = re.compile(r'(https?://)?(www\.)?pg2u\.my\S*')
 
 
 def bersih(ps):
     out, n = [], 0
     for p in ps:
+        if LINK.fullmatch(p.strip()):
+            if out:
+                out[-1] = re.sub(r':\s*$', '.', out[-1])
+            n += 1; continue
         if p.strip() in SAMA:
             n += 1; continue
         q = SIG.sub('', p)
@@ -43,4 +49,4 @@ for f in sorted(glob.glob(os.path.join(os.path.dirname(__file__), '..', 'data', 
         tot += n; fail += 1
         if TULIS:
             open(f, 'w', encoding='utf8').write(s[:a] + ',\n'.join(json.dumps(i, ensure_ascii=False) for i in items) + s[b:])
-print(('ditulis' if TULIS else 'kering'), tot, 'tandatangan dibuang dalam', fail, 'fail')
+print(('ditulis' if TULIS else 'kering'), tot, 'tandatangan/link/tagar dibuang dalam', fail, 'fail')
