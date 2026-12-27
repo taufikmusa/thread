@@ -41,7 +41,8 @@ def main():
     items = []; ada = set()   # nama imej setakat episod ini (prompt boleh rujuk episod terdahulu)
     for n in sorted(S):
         tajuk, babak, isi = S[n]; tp, _, pr = R[n]
-        assert lurus(tajuk) == lurus(tp), f'{n}: {tajuk!r} != {tp!r}'
+        bersih = lambda x: re.sub(r' \(\d{4}\)', '', lurus(x))   # tajuk prompt kadang ada tahun tambahan
+        assert bersih(tajuk) == bersih(tp), f'{n}: {tajuk!r} != {tp!r}'
         m = re.match(r'^Anggaran: (.+?)\s*\|\s*((?:Ilmu|Nada): .+)\nVisual/Audio: (.+)$', isi[0])
         assert m and babak, f'{n}: {isi[:2]}'
         P = [re.sub(r'^Skrip:\s*', '', isi[1])] + [x for x in isi[2:] if not re.fullmatch(r'Sambung di Episod .+', x)]   # disebut dalam video, bukan skrip
