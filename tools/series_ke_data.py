@@ -18,11 +18,11 @@ def episod(path):
     for t in (t.strip() for t, _ in dk.baca(path, garis_baru=True)):
         if t.startswith('Nota Pengeluaran'):
             break
-        m = re.match(r'^Babak \d+: (.+?)(?: \(Episod .*\))?$', t)
+        m = re.match(r'^(?i:Babak) \d+: (.+?)(?: \(Episod .*\))?$', t)
         if m:
-            babak, kini = m.group(1), None
+            babak, kini = m.group(1).title() if m.group(1).isupper() else m.group(1), None
             continue
-        m = re.match(r'^Episod (\d+): (.+)$', t)
+        m = re.match(r'^(?i:Episod) (\d+): (.+)$', t)
         if m:                                       # isi kandungan ditindih oleh tajuk sebenar (muncul kemudian)
             kini = []; out[int(m.group(1))] = (m.group(2), babak, kini)
         elif t.strip('─') and kini is not None:
@@ -42,8 +42,9 @@ def main():
     for n in sorted(S):
         tajuk, babak, isi = S[n]; tp, _, pr = R[n]
         bersih = lambda x: re.sub(r' \(\d{4}\)', '', lurus(x))   # tajuk prompt kadang ada tahun tambahan
+        if tajuk.isupper() and tp.upper().startswith(tajuk): tajuk = tp   # skrip tajuk huruf besar: guna ejaan prompt
         assert bersih(tajuk) == bersih(tp), f'{n}: {tajuk!r} != {tp!r}'
-        m = re.match(r'^Anggaran: (.+?)\s*\|\s*((?:Ilmu|Nada): .+)\nVisual/Audio: (.+)$', isi[0])
+        m = re.match(r'^Anggaran(?: masa)?: (.+?)\s*\|\s*((?:Ilmu|Nada): .+)\nVisual(?:/Audio)?: (.+)$', isi[0])
         assert m and babak, f'{n}: {isi[:2]}'
         P = [re.sub(r'^Skrip:\s*', '', isi[1])] + [x for x in isi[2:] if not re.fullmatch(r'Sambung di Episod .+', x)]   # disebut dalam video, bukan skrip
         nama = [x.group(1) for x in (re.match(r'^((?:[a-z0-9]+-)?[a-z]+\d\d-\d\d-[a-z0-9-]+): \S', y) for y in pr) if x]
