@@ -42,6 +42,7 @@ def main():
         assert [x.split(' ')[0] for x in isi[1:4]] == ['Speaker', 'Gaya', 'Teks'] and len(isi[4:]) % 3 == 0 and tema, (n, isi[:5])
         dialog = [isi[i:i + 3] for i in range(4, len(isi), 3)]
         for g in dialog:
+            g[0] = next((w for w in suara if w.endswith(f'({g[0]})')), g[0])   # jadual kadang guna nama pendek
             assert g[0] in suara and '<' not in g[1], (n, g)
             g[2], k = TANDA.subn('', g[2])
             if k:
