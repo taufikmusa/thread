@@ -38,18 +38,21 @@ def main():
     a = ap.parse_args()
     S, R = episod(a.skrip), episod(a.prompt)
     assert sorted(S) == sorted(R), (len(S), len(R))
-    items = []
+    items = []; ada = set()   # nama imej setakat episod ini (prompt boleh rujuk episod terdahulu)
     for n in sorted(S):
         tajuk, babak, isi = S[n]; tp, _, pr = R[n]
         assert lurus(tajuk) == lurus(tp), f'{n}: {tajuk!r} != {tp!r}'
         m = re.match(r'^Anggaran: (.+?)\s*\|\s*((?:Ilmu|Nada): .+)\nVisual/Audio: (.+)$', isi[0])
         assert m and babak, f'{n}: {isi[:2]}'
         P = [re.sub(r'^Skrip:\s*', '', isi[1])] + [x for x in isi[2:] if not re.fullmatch(r'Sambung di Episod .+', x)]   # disebut dalam video, bukan skrip
-        nama = [x.group(1) for x in (re.match(r'^([a-z]+\d\d-\d\d-[a-z0-9-]+): \S', y) for y in pr) if x]
-        assert len(pr) == 21 and [re.match(r'[a-z]+(\d\d-\d\d)', x).group(1) for x in nama] == [f'{n:02d}-{k:02d}' for k in range(1, 19)], f'{n}: prompt {len(pr)} {nama}'
+        nama = [x.group(1) for x in (re.match(r'^((?:[a-z0-9]+-)?[a-z]+\d\d-\d\d-[a-z0-9-]+): \S', y) for y in pr) if x]
+        assert len(pr) == 21 and [re.match(r'(?:[a-z0-9]+-)?[a-z]+(\d\d-\d\d)', x).group(1) for x in nama] == [f'{n:02d}-{k:02d}' for k in range(1, 19)], f'{n}: prompt {len(pr)} {nama}'
         assert pr[0].startswith('Generate 18') and pr[1].startswith('STYLE') and pr[2].startswith('RULES'), n
-        for r in re.findall(r'Use image ([a-z]+\d\d-\d\d[a-z0-9-]*)', ' '.join(pr)):
-            assert r in nama, f'{n}: rujukan {r}'
+        ada |= set(nama)
+        for r in re.findall(r'Use image ((?:[a-z0-9]+-)?[a-z]+\d\d-\d\d[a-z0-9-]*)', ' '.join(pr)):
+            assert r in ada, f'{n}: rujukan {r}'
+            if r not in nama:
+                print(f'nota: Episod {n} guna imej episod lain: {r}', file=sys.stderr)
         items.append(dict(id=a.mula + n - 1, siri=a.siri, no=n, tajuk=tajuk, tema=babak, subtema=f'{m.group(1)} · {m.group(2)}',
                           nota=m.group(3), hook=P[0], body=P[1:], prompt='\n\n'.join(pr)))
     blok = ',\n'.join(json.dumps(it, ensure_ascii=False) for it in items)
