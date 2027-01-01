@@ -3,7 +3,8 @@
 
 Guna:  python3 -I tools/kalau_ke_data.py "Skrip.docx" --siri Kalau-01 --mula 60001 --tema tema.json --fail data/Kalau-01.js
 Docx: `Skrip N: Tajuk`, perenggan (baris baharu dikekalkan). Teks sebelum Skrip 1 (tajuk set, 'Disediakan untuk ...') diabaikan.
-tema.json: {"Kerja & Gaji": [9, 13], ...}; setiap skrip mesti ada satu tema.
+tema.json: {"Kerja & Gaji": [9, 13], ...}; kunci = nombor docx, setiap skrip mesti ada satu tema.
+Nombor kad (`no`) sentiasa 1-30 dalam setiap set, walaupun docx bersambung (31, 61, ...).
 """
 import argparse, importlib.util, json, os, re, sys
 
@@ -27,7 +28,7 @@ def main():
             kini.append('\n'.join(b.strip() for b in t.split('\n')))
     no = [c[0] for c in C]
     assert no == list(range(no[0], no[0] + len(no))) and sorted(tema) == no, (no, sorted(tema))
-    items = [dict(id=a.mula + i, siri=a.siri, no=n, tajuk=tj, tema=tema[n], hook=P[0], body=P[1:]) for i, (n, tj, P) in enumerate(C)]
+    items = [dict(id=a.mula + i, siri=a.siri, no=i + 1, tajuk=tj, tema=tema[n], hook=P[0], body=P[1:]) for i, (n, tj, P) in enumerate(C)]
     assert all(len(i['body']) >= 3 for i in items), [i['no'] for i in items if len(i['body']) < 3]
     open(a.fail, 'w', encoding='utf8').write('(window.STORIES=window.STORIES||[]).push(\n' + ',\n'.join(json.dumps(i, ensure_ascii=False) for i in items) + '\n);\n')
     print(len(items), 'skrip', file=sys.stderr)

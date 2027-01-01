@@ -122,7 +122,7 @@ function captionPendek(s){
   function potong(t,n){if(t.length<=n)return t;var x=t.slice(0,n),i=Math.max(x.lastIndexOf(', '),x.lastIndexOf(' '));return x.slice(0,i>40?i:n).replace(/[,;:\s]+$/,'')+'...'}
   var tj=(s.tajuk||'').trim(),h=kes(ayat1(tanpaTag(s.hook||''))),tg=/^Tiga Kumpulan|\)\s*$/.test(tj),c;
   if(bersambung(s.siri))c=((SI.label||{})[s.siri]||'Siri')+' | Episod '+s.no+': '+tj;
-  else if(grupDari(s.siri)==='Kalau')c=/, .*\bPasti\b/.test(tj)?tj:tj+', apa jadi?'; // tajuk 'Kalau ...' ialah hook
+  else if(grupDari(s.siri)==='Kalau')c=/, .*\b(Pasti|Jadikan)\b|\?$/.test(tj)?tj:tj+', apa jadi?'; // tajuk 'Kalau ...' ialah hook
   else if(/\?$/.test(tj)&&tj.length<=120&&!tg)c=tj;
   else if(h.length>=30&&h.length<=140)c=h;
   else if(!tg&&tj.length>=20&&tj.length<=120)c=tj;
