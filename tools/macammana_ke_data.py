@@ -8,6 +8,9 @@ Nombor kad (`no`) sentiasa bermula 1 dalam setiap set.
 
 Format permainan (MacamMana-02): jadual (Bil, Nama Permainan, Kategori / Alat Utama), kemudian `N. Nama`. Perlu --tema tema.json
 ({"Lari & Kejar": [1, 2], ...}, kunci = nombor docx); kategori jadi `subtema`, dan `caption` dijana (tajuk sahaja bukan soalan).
+
+Format makanan (MacamMana-03): jadual (Bil, Nama, Asal / Komuniti, Rahsia Utama), kemudian `N. Macam Mana ...?`. Perlu --tema;
+asal jadi `subtema`, `nama` tak disimpan kerana tajuk sudah berbentuk soalan.
 """
 import argparse, importlib.util, json, os, re, sys
 
@@ -32,6 +35,21 @@ def permainan(T, fail_tema):
                  caption='Macam mana budak 80-an & 90-an main ' + re.sub(r'^Main ', '', meta[n][0]) + '?') for n, P in C]
 
 
+def makanan(T, fail_tema):
+    tema = {n: k for k, l in json.load(open(fail_tema, encoding='utf8')).items() for n in l}
+    j, asal, C = T.index('Rahsia Utama') + 1, {}, []
+    while T[j].isdigit():
+        asal[int(T[j])] = T[j + 2]; j += 4
+    for t in T[j:]:
+        m = re.match(r'^(\d+)\. (Macam Mana .+\?)$', t)
+        if m:
+            C.append((int(m.group(1)), m.group(2), []))
+        else:
+            C[-1][2].append(t)
+    assert [c[0] for c in C] == sorted(asal) == sorted(tema) and all(len(c[2]) >= 4 for c in C), ([(c[0], len(c[2])) for c in C], sorted(tema))
+    return [dict(tajuk=tj, subtema=asal[n], tema=tema[n], hook=P[0], body=P[1:]) for n, tj, P in C]
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('docx'); ap.add_argument('--siri', required=True)
@@ -41,6 +59,8 @@ def main():
     T = [t.strip() for t, _ in dk.baca(a.docx, garis_baru=True) if t.strip()]
     if 'Nama Permainan' in T:
         return tulis(a, permainan(T, a.tema))
+    if 'Rahsia Utama' in T:
+        return tulis(a, makanan(T, a.tema))
     j = T.index('Negeri / Lokasi') + 1
     meta = {}
     while T[j].isdigit():
