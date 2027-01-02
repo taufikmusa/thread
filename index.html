@@ -121,7 +121,8 @@ function captionPendek(s){
   function kes(t){var h=t.replace(/[^A-Za-z]/g,'');if(h.length>8&&h===h.toUpperCase()){var nm={};((s.tajuk||'').match(/[A-Z][a-z]+/g)||[]).forEach(function(w){nm[w.toLowerCase()]=w});t=t.toLowerCase().replace(/[a-z]+/g,function(w){return nm[w]||w});t=t.charAt(0).toUpperCase()+t.slice(1)}return t}
   function potong(t,n){if(t.length<=n)return t;var x=t.slice(0,n),i=Math.max(x.lastIndexOf(', '),x.lastIndexOf(' '));return x.slice(0,i>40?i:n).replace(/[,;:\s]+$/,'')+'...'}
   var tj=(s.tajuk||'').trim(),h=kes(ayat1(tanpaTag(s.hook||''))),tg=/^Tiga Kumpulan|\)\s*$/.test(tj),c;
-  if(bersambung(s.siri))c=((SI.label||{})[s.siri]||'Siri')+' | Episod '+s.no+': '+tj;
+  if(s.caption)c=s.caption;
+  else if(bersambung(s.siri))c=((SI.label||{})[s.siri]||'Siri')+' | Episod '+s.no+': '+tj;
   else if(grupDari(s.siri)==='Kalau')c=/, .*\b(Pasti|Jadikan)\b|\?$/.test(tj)?tj:tj+', apa jadi?'; // tajuk 'Kalau ...' ialah hook
   else if(/\?$/.test(tj)&&tj.length<=120&&!tg)c=tj;
   else if(h.length>=30&&h.length<=140)c=h;
@@ -337,7 +338,7 @@ function promptCarousel(s,full){ // satu prompt Gemini: carousel 7 slaid 1:1 fot
   else ADEGAN.forEach(function(a){if(ad.length<7&&a[0].test(teks))ad.push(a[1])});
   var h=Math.abs((parseInt(s.id,10)||0)*7+s.no*13),n=ADEGAN_UMUM.length;for(var i=0;ad.length<7;i++){var u=ADEGAN_UMUM[(h+i*5)%n];if(ad.indexOf(u)<0)ad.push(u)}
   var senarai=ad.map(function(x,i){return 'Slide '+(i+1)+': '+x}).join('\n');
-  if(grupDari(s.siri)==='MacamMana')senarai='Choose the 7 scenes from the script itself. Slides 1 and 7: the traditional building or object in the title, historically and culturally accurate for its community and location. Slides 2 to 6: the place, raw material, joint, mechanism or detail described in that part of the script. Do not use unrelated scenes.'; // bank ADEGAN untuk cerita duit
+  if(grupDari(s.siri)==='MacamMana')senarai='Choose the 7 scenes from the script itself. Slides 1 and 7: the traditional building, object or game in the title, historically and culturally accurate for its community and location. Slides 2 to 6: the place, raw material, joint, mechanism or detail described in that part of the script. Do not use unrelated scenes.'; // bank ADEGAN untuk cerita duit
   return 'Create an Instagram carousel of exactly 7 images based on the script below.\n\n'
   +'STYLE: cinematic minimalist fine-art photography, moody and calm, realistic photographs (not cartoon, not illustration, not 3D). Each slide has ONE single subject and a lot of negative space: at least 50% of the frame is open sky, haze or a plain surface, which is where the text goes. No people or faces (silhouettes or far away only), no clutter. Same colour treatment across all 7 slides so they read as one series: '+PALET[seed]+', subtle film grain, shallow depth of field where it fits. Set in Malaysia.\n\n'
   +'FORMAT: square 1:1, 1080x1080 each.\n\n'
